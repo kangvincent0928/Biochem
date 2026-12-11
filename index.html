@@ -6248,7 +6248,68 @@ ${msg}
 
 };
 
-window.onload = () => { app.init(); };
+// ===== 網站更新檢查 =====
+// 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
+const APP_VERSION = '2026-12-11-3421';
+let lastUpdateCheckAt = 0;
+
+async function checkForSiteUpdate() {
+    const now = Date.now();
+    if (now - lastUpdateCheckAt < 5 * 60 * 1000) return;
+    lastUpdateCheckAt = now;
+    try {
+        const versionUrl = new URL('version.json', window.location.href);
+        versionUrl.searchParams.set('t', String(now));
+        const response = await fetch(versionUrl.toString(), { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        const latestVersion = String(data.version || '');
+        if (!latestVersion || latestVersion === APP_VERSION) return;
+        if (sessionStorage.getItem('biochem_update_dismissed') === latestVersion) return;
+        if (document.getElementById('site-update-banner')) return;
+
+        const banner = document.createElement('div');
+        banner.id = 'site-update-banner';
+        banner.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:#1d4ed8;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:14px;';
+
+        const text = document.createElement('span');
+        text.style.cssText = 'flex:1;line-height:1.4;';
+        text.textContent = data.totalQuestions
+            ? `有新版題庫（共 ${data.totalQuestions} 題），點右邊按鈕更新。`
+            : '有新版網站，點右邊按鈕更新。';
+
+        const updateBtn = document.createElement('button');
+        updateBtn.type = 'button';
+        updateBtn.textContent = '立即更新';
+        updateBtn.style.cssText = 'flex-shrink:0;padding:8px 12px;border:0;border-radius:10px;background:#fff;color:#1d4ed8;font-weight:700;';
+        updateBtn.onclick = () => {
+            const url = new URL(window.location.href);
+            url.searchParams.set('v', latestVersion);
+            window.location.replace(url.toString());
+        };
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.textContent = '稍後';
+        closeBtn.style.cssText = 'flex-shrink:0;padding:8px 6px;border:0;background:transparent;color:#dbeafe;';
+        closeBtn.onclick = () => {
+            sessionStorage.setItem('biochem_update_dismissed', latestVersion);
+            banner.remove();
+        };
+
+        banner.append(text, updateBtn, closeBtn);
+        document.body.appendChild(banner);
+    } catch (e) {
+        // 自用版或離線環境抓不到 version.json 時，靜默略過，不影響刷題。
+    }
+}
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkForSiteUpdate();
+});
+window.addEventListener('pageshow', checkForSiteUpdate);
+
+window.onload = () => { app.init(); checkForSiteUpdate(); };
 </script>
 </body>
 </html>
