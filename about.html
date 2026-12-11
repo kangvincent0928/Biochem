@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>網站介紹｜Biochem Prep Master 生化國考練習系統</title>
+<meta name="description" content="Biochem Prep Master 是一個為醫學生設計的生物化學題庫練習網站，整合章節練習、錯題本、收藏、題庫搜尋與 AI 輔助解析，幫助學生有效複習與準備考試。">
+<style>
+  :root{--bg:#f8fafc;--card:#fff;--text:#1e293b;--muted:#64748b;--blue:#2563eb;--blue-dark:#1d4ed8;--green:#059669;--border:#e2e8f0;--soft:#eff6ff}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--text);line-height:1.75}
+  a{color:var(--blue);text-decoration:none}
+  .nav{position:sticky;top:0;z-index:10;background:#1e293b;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .brand{font-weight:800;letter-spacing:.02em}
+  .nav a{color:#dbeafe;font-weight:700}
+  .hero{background:linear-gradient(135deg,#1e3a8a,#2563eb 55%,#0891b2);color:#fff;padding:64px 20px 56px;text-align:center}
+  .hero .kicker{font-size:14px;font-weight:700;letter-spacing:.18em;opacity:.85}
+  .hero h1{margin:10px 0 8px;font-size:clamp(32px,6vw,54px);line-height:1.2}
+  .hero p{max-width:760px;margin:0 auto;color:#dbeafe;font-size:clamp(16px,2.5vw,20px)}
+  .actions{margin-top:28px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:12px 22px;border-radius:999px;font-weight:800}
+  .btn-primary{background:#fff;color:var(--blue-dark)}
+  .btn-ghost{border:1px solid rgba(255,255,255,.65);color:#fff}
+  main{max-width:1024px;margin:0 auto;padding:36px 20px 64px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:-52px 0 28px;position:relative}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;text-align:center;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+  .stat b{display:block;font-size:30px;color:var(--blue-dark);line-height:1.2}
+  .stat span{color:var(--muted);font-size:14px}
+  section{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px;margin:18px 0}
+  h2{margin:0 0 12px;font-size:26px;line-height:1.35}
+  h3{margin:0 0 6px;font-size:18px}
+  p{margin:8px 0}
+  .muted{color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .card{background:var(--soft);border:1px solid #dbeafe;border-radius:14px;padding:18px}
+  .card p{color:#475569;font-size:15px}
+  ol,ul{padding-left:1.4em}
+  li{margin:6px 0}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+  .step{border:1px solid var(--border);border-radius:14px;padding:18px}
+  .num{width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+  .note{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:14px;padding:16px 18px}
+  footer{text-align:center;color:var(--muted);padding:28px 20px 44px;font-size:14px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid,.steps{grid-template-columns:1fr}section{padding:22px}.hero{padding-top:48px}}
+  @media(prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--border:#334155;--soft:#172554}.card p{color:#cbd5e1}.note{background:#052e22;border-color:#065f46}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand">Biochem Prep Master</div>
+  <a href="index.html">開始練習 →</a>
+</nav>
+
+<header class="hero">
+  <div class="kicker">BIOCHEMISTRY QUESTION BANK</div>
+  <h1>生化國考練習系統</h1>
+  <p>把分散的生物化學題目整理成可以隨時練習、追蹤錯題與複習弱點的網站，讓準備考試不再只是翻講義和找考古題。</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="index.html">開始刷題</a>
+    <a class="btn btn-ghost" href="#features">查看功能介紹</a>
+  </div>
+</header>
+
+<main>
+  <div class="stats">
+    <div class="stat"><b>3,421</b><span>內建題目</span></div>
+    <div class="stat"><b>CH03–CH26</b><span>章節範圍</span></div>
+    <div class="stat"><b>2</b><span>練習與考試模式</span></div>
+    <div class="stat"><b>AI</b><span>輔助解析與抓盲點</span></div>
+  </div>
+
+  <section>
+    <h2>為什麼做這個網站？</h2>
+    <p>生物化學的內容範圍廣、觀念彼此連結，考試前最困難的往往不是沒有題目，而是題目散落在不同講義、考古題與檔案中，複習時很難知道自己真正弱在哪裡。</p>
+    <p>因此，我把題庫、解析、錯題紀錄與學習進度整合在同一個網站中。使用者可以依章節練習，也可以把答錯或想收藏的題目留下來，之後集中複習；需要時還能請 AI 協助拆解題目觀念，找出自己的盲點。</p>
+  </section>
+
+  <section id="features">
+    <h2>主要功能</h2>
+    <div class="grid">
+      <div class="card"><h3>章節練習與模擬考</h3><p>可依章節選擇題目，使用練習模式立即看解析，或用考試模式完整作答後再交卷。選項順序會隨機排列，避免背答案位置。</p></div>
+      <div class="card"><h3>錯題本與收藏</h3><p>答錯的題目會進入錯題庫，重要題目也能收藏。複習時能直接針對弱點，不必從頭重刷所有題目。</p></div>
+      <div class="card"><h3>題庫搜尋</h3><p>可依關鍵字、章節、來源與年份搜尋題目，快速找到想複習的觀念或特定考古題。</p></div>
+      <div class="card"><h3>標籤題庫</h3><p>題目會依觀念整理成標籤，方便把同一主題的題目集中練習，建立完整的知識連結。</p></div>
+      <div class="card"><h3>學習進度分析</h3><p>首頁會顯示總題數、已精熟、錯題與收藏數量，也能查看各章節的完成程度，安排下一步複習。</p></div>
+      <div class="card"><h3>AI 輔助學習</h3><p>可使用 AI 解剖題目、整理記憶口訣、分析錯題盲點，或依主題生成練習題。AI 功能需由使用者自行輸入 Gemini API Key。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>如何使用？</h2>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>選擇章節</h3><p class="muted">在測驗大廳勾選想練習的章節，也可以只練錯題或收藏題。</p></div>
+      <div class="step"><div class="num">2</div><h3>開始作答</h3><p class="muted">選擇練習模式或考試模式，並設定題數。</p></div>
+      <div class="step"><div class="num">3</div><h3>查看解析</h3><p class="muted">作答後閱讀解析，必要時使用 AI 家教進一步拆解觀念。</p></div>
+      <div class="step"><div class="num">4</div><h3>複習錯題</h3><p class="muted">回到錯題本集中複習，直到真正理解為止。</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>學習紀錄與隱私</h2>
+    <div class="note">
+      <p>錯題、收藏、筆記與個人 API Key 都保存在使用者自己裝置的瀏覽器中，不會上傳到網站伺服器。手機與平板的進度彼此獨立；換裝置前，可使用網站內的匯出備份功能保存學習紀錄。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>使用技術</h2>
+    <ul>
+      <li><strong>HTML、CSS、JavaScript：</strong>建立單頁式練習介面與互動功能。</li>
+      <li><strong>Tailwind CSS：</strong>快速完成響應式版面，讓手機、平板與電腦都能使用。</li>
+      <li><strong>localStorage：</strong>在使用者裝置保存學習進度、錯題、收藏與設定。</li>
+      <li><strong>Gemini API：</strong>提供 AI 解析、記憶口訣、盲點分析與智能命題。</li>
+      <li><strong>GitHub Pages：</strong>部署網站，並透過版本檢查提醒使用者更新題庫。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>製作心得</h2>
+    <p>這個網站不只是把題目放上網，而是希望把「練習、發現弱點、複習錯題」變成一個完整的學習循環。製作過程中，我也學到如何整理大量資料、設計適合手機使用的介面、處理瀏覽器快取與版本更新，並思考 AI 工具應該如何輔助學習，而不是取代自己的理解。</p>
+    <p>未來希望能加入跨裝置同步、間隔複習與更完整的成績趨勢分析，讓同學不只知道自己刷了多少題，也能清楚看見自己正在進步。</p>
+  </section>
+</main>
+
+<footer>
+  Biochem Prep Master｜生化國考練習系統<br>
+  <a href="index.html">回到測驗大廳</a>
+</footer>
+</body>
+</html>
