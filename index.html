@@ -81,7 +81,7 @@
         <button onclick="app.openImportModal()" class="hover:text-green-400 transition" title="匯入題庫">
             <i class="fa-solid fa-file-import text-lg"></i>
         </button>
-        <a href="about.html" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
+        <a href="about.html?v=2026-12-11-3421-intro4" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
     </div>
 </nav>
 
@@ -6251,7 +6251,7 @@ ${msg}
 
 // ===== 網站更新檢查 =====
 // 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
-const APP_VERSION = '2026-12-11-3421-intro3';
+const APP_VERSION = '2026-12-11-3421-intro4';
 let lastUpdateCheckAt = 0;
 
 async function checkForSiteUpdate() {
@@ -6286,6 +6286,7 @@ async function checkForSiteUpdate() {
         updateBtn.onclick = () => {
             const url = new URL(window.location.href);
             url.searchParams.set('v', latestVersion);
+            url.searchParams.set('t', String(Date.now()));
             window.location.replace(url.toString());
         };
 
