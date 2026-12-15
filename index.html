@@ -81,7 +81,7 @@
         <button onclick="app.openImportModal()" class="hover:text-green-400 transition" title="匯入題庫">
             <i class="fa-solid fa-file-import text-lg"></i>
         </button>
-        <a href="about.html?v=2026-12-12-3578-mb2" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
+        <a href="about.html?v=2026-12-15-3578-dedupe" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
     </div>
 </nav>
 
@@ -4678,7 +4678,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
         const pool = [...list];
         this.shuffleArray(pool);
         this.state.quizMode = 'practice';
-        this.state.currentSession = pool.slice(0, 20);
+        this.state.currentSession = this.pickUniqueQuestions(pool, 20);
         this.state.currentQuestionIndex = 0;
         this.state.userAnswers = new Array(this.state.currentSession.length).fill(null);
         this.state.optionCache = {};
@@ -4870,7 +4870,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
         const pool = [...list];
         this.shuffleArray(pool);
         this.state.quizMode = mode;
-        this.state.currentSession = pool.slice(0, 20);
+        this.state.currentSession = this.pickUniqueQuestions(pool, 20);
         this.state.currentQuestionIndex = 0;
         this.state.userAnswers = new Array(this.state.currentSession.length).fill(null);
         this.state.optionCache = {};
@@ -5499,7 +5499,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
 
         if (mode === 'exam') {
             this.shuffleArray(pool);
-            sessionQuestions = pool.slice(0, targetCount);
+            sessionQuestions = this.pickUniqueQuestions(pool, targetCount);
         } else {
             const onlyWrong = document.getElementById('only-wrong-pool').checked;
             const includeWrong = document.getElementById('include-wrong-pool').checked;
@@ -5508,30 +5508,32 @@ if (savedCount && countSelect) countSelect.value = savedCount;
                 pool = pool.filter(q => this.state.wrongPoolIds.has(q.id));
                 if (pool.length === 0) { this.showAlert("太棒了！您選擇的範圍內目前沒有任何錯題！"); return; }
                 this.shuffleArray(pool);
-                sessionQuestions = pool.slice(0, targetCount);
+                sessionQuestions = this.pickUniqueQuestions(pool, targetCount);
             } else if (includeWrong) {
                 const wrongInPool = pool.filter(q => this.state.wrongPoolIds.has(q.id));
                 const othersInPool = pool.filter(q => !this.state.wrongPoolIds.has(q.id));
                 this.shuffleArray(wrongInPool);
                 this.shuffleArray(othersInPool);
                 const wrongQuota = isFinite(targetCount) ? Math.min(wrongInPool.length, Math.ceil(targetCount / 2)) : wrongInPool.length;
-                sessionQuestions = wrongInPool.slice(0, wrongQuota);
+                const seenWrong = new Set();
+                sessionQuestions = this.pickUniqueQuestions(wrongInPool, wrongQuota, seenWrong);
                 if (isFinite(targetCount)) {
                     const remainingNeeded = targetCount - sessionQuestions.length;
-                    sessionQuestions = sessionQuestions.concat(othersInPool.slice(0, remainingNeeded));
+                    sessionQuestions = sessionQuestions.concat(this.pickUniqueQuestions(othersInPool, remainingNeeded, seenWrong));
                 } else {
-                    sessionQuestions = sessionQuestions.concat(othersInPool);
+                    sessionQuestions = sessionQuestions.concat(this.pickUniqueQuestions(othersInPool, Infinity, seenWrong));
                 }
             } else {
                 const unmastered = pool.filter(q => !this.state.masteredIds.has(q.id));
                 const mastered = pool.filter(q => this.state.masteredIds.has(q.id));
                 this.shuffleArray(unmastered);
                 this.shuffleArray(mastered);
-                sessionQuestions = unmastered.slice(0, targetCount);
+                const seenMain = new Set();
+                sessionQuestions = this.pickUniqueQuestions(unmastered, targetCount, seenMain);
                 if (isFinite(targetCount) && sessionQuestions.length < targetCount) {
-                    sessionQuestions = sessionQuestions.concat(mastered.slice(0, targetCount - sessionQuestions.length));
+                    sessionQuestions = sessionQuestions.concat(this.pickUniqueQuestions(mastered, targetCount - sessionQuestions.length, seenMain));
                 } else if (!isFinite(targetCount)) {
-                    sessionQuestions = sessionQuestions.concat(mastered);
+                    sessionQuestions = sessionQuestions.concat(this.pickUniqueQuestions(mastered, Infinity, seenMain));
                 }
             }
         }
@@ -5559,6 +5561,22 @@ if (savedCount && countSelect) countSelect.value = savedCount;
         });
     },
 
+    // 抽題去重：題庫與 ID 前綴全保留，只避免同一輪抽到題幹＋選項相同的題目
+    questionFingerprint(q) {
+        const norm = (t) => String(t || '').trim().replace(/\s+/g, ' ').toLowerCase();
+        return norm(q.text) + '||' + (q.options || []).map(norm).join('||');
+    },
+    pickUniqueQuestions(pool, count, seen = new Set()) {
+        const picked = [];
+        for (const q of pool) {
+            if (picked.length >= count) break;
+            const fp = this.questionFingerprint(q);
+            if (seen.has(fp)) continue;
+            seen.add(fp);
+            picked.push(q);
+        }
+        return picked;
+    },
     shuffleArray(array) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -6415,7 +6433,7 @@ ${msg}
 
 // ===== 網站更新檢查 =====
 // 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
-const APP_VERSION = '2026-12-12-3578-mb2';
+const APP_VERSION = '2026-12-15-3578-dedupe';
 let lastUpdateCheckAt = 0;
 
 async function checkForSiteUpdate() {
