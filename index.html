@@ -88,7 +88,7 @@
         <button onclick="app.openImportModal()" class="hover:text-green-400 transition" title="匯入題庫">
             <i class="fa-solid fa-file-import text-lg"></i>
         </button>
-        <a href="about.html?v=2026-12-15-3578-stable" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
+        <a href="about.html?v=v1.1" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
     </div>
 </nav>
 
@@ -442,6 +442,10 @@
         </div>
     </div>
 </main>
+
+<footer class="w-full max-w-6xl mx-auto px-4 md:px-8 pb-6 -mt-8 text-center">
+    <p id="app-version-footer" class="text-xs text-slate-400 dark:text-slate-500"></p>
+</footer>
 
 <!-- Custom Alert Modal -->
 <div id="alert-modal" class="hidden-view fixed inset-0 bg-black bg-opacity-50 z-[60] flex items-center justify-center p-4">
@@ -5201,6 +5205,10 @@ if (savedCount && countSelect) countSelect.value = savedCount;
 
         renderDashboard() {
         document.getElementById('stat-total').innerText = this.state.allQuestions.length;
+        const versionFooter = document.getElementById('app-version-footer');
+        if (versionFooter && typeof APP_VERSION !== 'undefined') {
+            versionFooter.textContent = `版本 ${APP_VERSION}`;
+        }
         document.getElementById('stat-mastered').innerText = this.state.masteredIds.size;
         document.getElementById('stat-wrong').innerText = this.state.wrongPoolIds.size;
         document.getElementById('stat-starred').innerText = this.state.starredIds.size;
@@ -6476,7 +6484,7 @@ ${msg}
 
 // ===== 網站更新檢查 =====
 // 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
-const APP_VERSION = '2026-12-15-3578-stable';
+const APP_VERSION = 'v1.1';
 let lastUpdateCheckAt = 0;
 
 async function checkForSiteUpdate() {
