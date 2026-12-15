@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Biochem Prep Master v4 | 生化國考練習系統</title>
+    <meta name="description" content="生化國考練習系統：題庫練習、考試與模擬考、錯題本、收藏、標籤題庫、進度統計與 AI 家教。">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Biochem Prep Master v4 | 生化國考練習系統">
+    <meta property="og:description" content="生化國考練習系統：題庫練習、考試與模擬考、錯題本、收藏、標籤題庫、進度統計與 AI 家教。">
+    <meta property="og:locale" content="zh_TW">
+    <meta name="twitter:card" content="summary">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233b82f6'/%3E%3Cpath d='M26 10h12v6h-3v12l9 18a4 4 0 0 1-4 6H24a4 4 0 0 1-4-6l9-18V16h-3z' fill='%23ffffff'/%3E%3Ccircle cx='29' cy='42' r='3' fill='%233b82f6'/%3E%3Ccircle cx='37' cy='47' r='2' fill='%233b82f6'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome -->
@@ -81,7 +88,7 @@
         <button onclick="app.openImportModal()" class="hover:text-green-400 transition" title="匯入題庫">
             <i class="fa-solid fa-file-import text-lg"></i>
         </button>
-        <a href="about.html?v=2026-12-15-3578-stableid" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
+        <a href="about.html?v=2026-12-15-3578-stable" class="hover:text-blue-300 transition text-sm font-bold" title="網站介紹">介紹</a>
     </div>
 </nav>
 
@@ -4233,6 +4240,27 @@ Q_MB2_157|CH26|What is the most common mode of transcriptional regulation used b
 
 // KEYS 多了 THEME 用來記憶深色模式
 const KEYS = { PROGRESS: 'biochem_progress_v5', CUSTOM_DB: 'biochem_custom_db_v5', API_KEY: 'gemini_api_key', THEME: 'biochem_theme' };
+// Corruption-safe localStorage JSON read: a damaged value falls back for that
+// key only (init keeps working); the raw damaged value is preserved once
+// under "<key>_corrupt_backup" instead of being silently wiped.
+function safeLocalStorageJSON(key, fallback) {
+    let raw = null;
+    try { raw = localStorage.getItem(key); } catch (e) { return fallback; }
+    if (raw === null || raw === '') return fallback;
+    try {
+        const parsed = JSON.parse(raw);
+        if (parsed === null || typeof parsed !== 'object') throw new Error('unexpected shape');
+        return parsed;
+    } catch (e) {
+        console.warn('Corrupted local data for ' + key + ', using defaults:', e);
+        try {
+            if (!localStorage.getItem(key + '_corrupt_backup')) {
+                localStorage.setItem(key + '_corrupt_backup', raw);
+            }
+        } catch (e2) { /* backup is best-effort */ }
+        return fallback;
+    }
+}
 // Stable-ID migration (2026-12-15): duplicate raw IDs in the bank were baked
 // into unique IDs (original prefix + content hash). Old runtime IDs that used
 // the order-dependent _dup suffix map to the same question's stable ID.
@@ -4399,10 +4427,10 @@ if (savedCount && countSelect) countSelect.value = savedCount;
 
 
     loadProgress() {
-        const data = JSON.parse(localStorage.getItem(KEYS.PROGRESS)) || { mastered: [], wrong: [], starred: [] };
-        this.state.masteredIds = new Set(migrateLegacyIdList(data.mastered));
-        this.state.wrongPoolIds = new Set(migrateLegacyIdList(data.wrong));
-        this.state.starredIds = new Set(migrateLegacyIdList(data.starred));
+        const data = safeLocalStorageJSON(KEYS.PROGRESS, { mastered: [], wrong: [], starred: [] });
+        this.state.masteredIds = new Set(migrateLegacyIdList(Array.isArray(data.mastered) ? data.mastered : []));
+        this.state.wrongPoolIds = new Set(migrateLegacyIdList(Array.isArray(data.wrong) ? data.wrong : []));
+        this.state.starredIds = new Set(migrateLegacyIdList(Array.isArray(data.starred) ? data.starred : []));
         this.saveProgress();
     },
 
@@ -4416,7 +4444,8 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     getQuestionNote(qId) {
         if (!this.state.notesMap) {
             try {
-                this.state.notesMap = migrateLegacyIdMap(JSON.parse(localStorage.getItem('biochem_notes_v1') || '{}'));
+                const notes = safeLocalStorageJSON('biochem_notes_v1', {});
+                this.state.notesMap = migrateLegacyIdMap(Array.isArray(notes) ? {} : notes);
             } catch (e) {
                 this.state.notesMap = {};
             }
@@ -5826,7 +5855,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     },
 
 
-        async callGeminiAPI(prompt, systemInstruction = null) {
+        async callGeminiAPI(prompt, systemInstruction = null, temperature = 0.2) {
         if (!this.state.apiKey) throw new Error("請先在設定中輸入 Gemini API Key");
         
         // 1. 自動清除金鑰前後不小心多複製到的空白，防止 "pattern" 錯誤
@@ -5837,7 +5866,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
         
         const payload = { 
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { temperature: 0.2 } // 加上低溫度，讓 AI 不要亂說話
+            generationConfig: { temperature: (typeof temperature === 'number' && isFinite(temperature)) ? temperature : 0.2 }
         };
         if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
 
@@ -6005,7 +6034,8 @@ Format per object:
     getTransCache() {
         if (!this.state.transCache) {
             try {
-                this.state.transCache = migrateLegacyIdMap(JSON.parse(localStorage.getItem('biochem_trans_cache_v1') || '{}'));
+                const cache = safeLocalStorageJSON('biochem_trans_cache_v1', {});
+                this.state.transCache = migrateLegacyIdMap(Array.isArray(cache) ? {} : cache);
             } catch (e) {
                 this.state.transCache = {};
             }
@@ -6446,7 +6476,7 @@ ${msg}
 
 // ===== 網站更新檢查 =====
 // 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
-const APP_VERSION = '2026-12-15-3578-stableid';
+const APP_VERSION = '2026-12-15-3578-stable';
 let lastUpdateCheckAt = 0;
 
 async function checkForSiteUpdate() {
