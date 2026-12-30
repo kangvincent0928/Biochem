@@ -50,16 +50,21 @@
     
     <nav class="bg-dark dark:bg-black text-white shadow-md px-3 sm:px-4 py-3 flex flex-wrap justify-between items-center sticky top-0 z-20 shrink-0 gap-2">
     <!-- 左側 Logo -->
-    <div class="flex items-center space-x-2 cursor-pointer shrink-0" onclick="app.switchMainTab('dashboard')">
+    <div class="flex items-center space-x-2 cursor-pointer shrink-0" onclick="app.switchMainTab('home')">
         <i class="fa-solid fa-dna text-2xl text-blue-400"></i>
         <h1 class="text-lg xl:text-xl font-bold tracking-wide hidden lg:block">Biochem Prep Master</h1>
     </div>
 
     <!-- 中間 4 分頁導覽列 -->
     <div class="flex items-center bg-slate-800/90 dark:bg-slate-900 p-1 rounded-xl border border-slate-700/80 space-x-1 overflow-x-auto max-w-full">
-        <button id="nav-tab-dashboard" onclick="app.switchMainTab('dashboard')" 
+        <button id="nav-tab-home" onclick="app.switchMainTab('home')" 
             class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm shrink-0">
             <i class="fa-solid fa-house"></i>
+            <span>首頁</span>
+        </button>
+        <button id="nav-tab-dashboard" onclick="app.switchMainTab('dashboard')" 
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm shrink-0">
+            <i class="fa-solid fa-dumbbell"></i>
             <span>刷題大廳</span>
         </button>
         <button id="nav-tab-search" onclick="app.switchMainTab('search')" 
@@ -105,8 +110,29 @@
 <main class="flex-1 p-4 md:p-8 pb-16 w-full max-w-6xl mx-auto relative">
 
     
+    <!-- HOME VIEW（首頁：刷題區／複習區） -->
+    <div id="home-view" class="fade-in space-y-6">
+        <div class="text-center py-6">
+            <i class="fa-solid fa-dna text-5xl text-blue-500"></i>
+            <h2 class="text-2xl font-black mt-3 text-slate-800 dark:text-slate-100">Biochem Prep Master</h2>
+            <p class="text-slate-500 dark:text-slate-400 mt-1">選一個區開始</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button type="button" onclick="app.switchMainTab('dashboard')" class="text-left bg-blue-600 hover:bg-blue-700 text-white p-8 rounded-2xl shadow-md transition">
+                <i class="fa-solid fa-dumbbell text-4xl"></i>
+                <span class="block text-2xl font-black mt-3">刷題區</span>
+                <span class="block mt-1 text-blue-100">刷題大廳・題庫搜尋・錯題本・標籤題庫</span>
+            </button>
+            <button type="button" onclick="app.switchMainTab('notes')" class="text-left bg-amber-500 hover:bg-amber-600 text-white p-8 rounded-2xl shadow-md transition">
+                <i class="fa-solid fa-note-sticky text-4xl"></i>
+                <span class="block text-2xl font-black mt-3">複習區</span>
+                <span class="block mt-1 text-amber-50">生化筆記・分生筆記</span>
+            </button>
+        </div>
+    </div>
+
     <!-- DASHBOARD VIEW -->
-    <div id="dashboard-view" class="fade-in space-y-6">
+    <div id="dashboard-view" class="hidden-view fade-in space-y-6">
         <!-- 數據統計區 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-between transition-colors">
@@ -4805,6 +4831,7 @@ if (savedLang && langSelect) langSelect.value = savedLang;
 const savedCount = localStorage.getItem('biochem_q_count');
 const countSelect = document.getElementById('quiz-question-count');
 if (savedCount && countSelect) countSelect.value = savedCount;
+        this.switchMainTab('home');
 
 
     },
@@ -5006,7 +5033,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     },
 
             hideAllViews() {
-        ['dashboard-view', 'search-view', 'notebook-view', 'tags-view', 'notes-view', 'quiz-view', 'review-view'].forEach(id => {
+        ['home-view', 'dashboard-view', 'search-view', 'notebook-view', 'tags-view', 'notes-view', 'quiz-view', 'review-view'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden-view');
         });
@@ -5024,7 +5051,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     },
     switchMainTab(tabName) {
         this.hideAllViews();
-        const tabs = ['dashboard', 'search', 'notebook', 'tags', 'notes'];
+        const tabs = ['home', 'dashboard', 'search', 'notebook', 'tags', 'notes'];
         tabs.forEach(t => {
             const btn = document.getElementById(`nav-tab-${t}`);
             if (!btn) return;
@@ -5037,7 +5064,9 @@ if (savedCount && countSelect) countSelect.value = savedCount;
 
         this.updateNavBadges();
 
-        if (tabName === 'dashboard') {
+        if (tabName === 'home') {
+            document.getElementById('home-view').classList.remove('hidden-view');
+        } else if (tabName === 'dashboard') {
             this.buildDatabase();
             this.renderDashboard();
             document.getElementById('dashboard-view').classList.remove('hidden-view');
@@ -7005,7 +7034,7 @@ ${msg}
 
 // ===== 網站更新檢查 =====
 // 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
-const APP_VERSION = 'v2.1';
+const APP_VERSION = 'v2.2';
 let lastUpdateCheckAt = 0;
 
 async function checkForSiteUpdate() {
