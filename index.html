@@ -7055,6 +7055,16 @@ async function checkForSiteUpdate() {
         const data = await response.json();
         const latestVersion = String(data.version || '');
         if (!latestVersion || latestVersion === APP_VERSION) return;
+        // 已用 ?v=最新版 進來卻還是舊快取頁：自動重載一次抓新版，不跳橫幅
+        if (new URL(window.location.href).searchParams.get('v') === latestVersion) {
+            if (sessionStorage.getItem('biochem_update_reloaded') !== latestVersion) {
+                sessionStorage.setItem('biochem_update_reloaded', latestVersion);
+                const url = new URL(window.location.href);
+                url.searchParams.set('t', String(Date.now()));
+                window.location.replace(url.toString());
+            }
+            return;
+        }
         if (sessionStorage.getItem('biochem_update_dismissed') === latestVersion) return;
         if (document.getElementById('site-update-banner')) return;
 
