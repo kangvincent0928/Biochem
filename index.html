@@ -60,7 +60,7 @@
         <button id="nav-tab-dashboard" onclick="app.switchMainTab('dashboard')" 
             class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-blue-600 text-white shadow-sm shrink-0">
             <i class="fa-solid fa-house"></i>
-            <span>測驗大廳</span>
+            <span>刷題大廳</span>
         </button>
         <button id="nav-tab-search" onclick="app.switchMainTab('search')" 
             class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60 shrink-0">
@@ -72,6 +72,11 @@
             <i class="fa-solid fa-book-bookmark"></i>
             <span>錯題本</span>
             <span id="nav-wrong-badge" class="hidden bg-red-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-black">0</span>
+        </button>
+        <button id="nav-tab-notes" onclick="app.switchMainTab('notes')" 
+            class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60 shrink-0">
+            <i class="fa-solid fa-note-sticky"></i>
+            <span>複習筆記</span>
         </button>
         <button id="nav-tab-tags" onclick="app.switchMainTab('tags')" 
             class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60 shrink-0">
@@ -376,6 +381,22 @@
     </div>
 
     <!-- QUIZ VIEW -->
+    <!-- NOTES VIEW（複習區：生化／分生，筆記待匯入） -->
+    <div id="notes-view" class="hidden-view fade-in space-y-6 pb-10">
+        <h2 class="text-xl font-bold flex items-center text-slate-800 dark:text-slate-100"><i class="fa-solid fa-note-sticky text-amber-500 mr-2"></i>複習筆記</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <section class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <h3 class="text-lg font-bold mb-2"><i class="fa-solid fa-flask text-blue-500 mr-2"></i>生化區</h3>
+                <p class="text-slate-500 dark:text-slate-400 py-10 text-center">最帥的開發者還在努力...</p>
+            </section>
+            <section class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                <h3 class="text-lg font-bold mb-2"><i class="fa-solid fa-dna text-purple-500 mr-2"></i>分生區</h3>
+                <p class="text-slate-500 dark:text-slate-400 py-10 text-center">最帥的開發者還在努力...</p>
+            </section>
+        </div>
+    </div>
+
+    <!-- QUIZ VIEW -->
     <div id="quiz-view" class="hidden-view fade-in max-w-4xl mx-auto">
                 <div class="flex justify-between items-center mb-4">
             <div class="flex items-center space-x-4">
@@ -435,7 +456,7 @@
             <div class="text-6xl font-black mb-4" id="review-score-text">85%</div>
             <p id="review-summary-text" class="text-slate-500 dark:text-slate-400 font-medium">答對 17 題，共 20 題</p>
             <button onclick="app.showDashboard()" class="mt-6 px-6 py-2 bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 dark:hover:bg-slate-600 text-white rounded-lg transition">
-                回主畫面 (Return to Dashboard)
+                回刷題大廳 (Return to Quiz Lobby)
             </button>
         </div>
 
@@ -4985,7 +5006,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     },
 
             hideAllViews() {
-        ['dashboard-view', 'search-view', 'notebook-view', 'tags-view', 'quiz-view', 'review-view'].forEach(id => {
+        ['dashboard-view', 'search-view', 'notebook-view', 'tags-view', 'notes-view', 'quiz-view', 'review-view'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden-view');
         });
@@ -5003,7 +5024,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     },
     switchMainTab(tabName) {
         this.hideAllViews();
-        const tabs = ['dashboard', 'search', 'notebook', 'tags'];
+        const tabs = ['dashboard', 'search', 'notebook', 'tags', 'notes'];
         tabs.forEach(t => {
             const btn = document.getElementById(`nav-tab-${t}`);
             if (!btn) return;
@@ -5029,6 +5050,8 @@ if (savedCount && countSelect) countSelect.value = savedCount;
         } else if (tabName === 'tags') {
             this.initTagsView();
             document.getElementById('tags-view').classList.remove('hidden-view');
+        } else if (tabName === 'notes') {
+            document.getElementById('notes-view').classList.remove('hidden-view');
         }
     },
 
