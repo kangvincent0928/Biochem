@@ -5757,6 +5757,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
         controlsDiv.innerHTML = `
             <button onclick="document.querySelectorAll('.chapter-btn:not([data-chapter=\\'starred\\'])').forEach(b => { if(!b.classList.contains('active')) app.toggleFilterBtn(b); })" class="text-xs px-4 py-1.5 rounded-md bg-blue-100 text-blue-700 hover:bg-blue-200 font-bold transition shadow-sm dark:bg-blue-900/50 dark:text-blue-300">✅ 全選單元</button>
             <button onclick="document.querySelectorAll('.chapter-btn:not([data-chapter=\\'starred\\'])').forEach(b => { if(b.classList.contains('active')) app.toggleFilterBtn(b); })" class="text-xs px-4 py-1.5 rounded-md bg-slate-200 text-slate-700 hover:bg-slate-300 font-bold transition shadow-sm dark:bg-slate-700 dark:text-slate-300">❌ 全不選</button>
+            <button onclick="app.applyLastRange()" class="text-xs px-4 py-1.5 rounded-md bg-amber-100 text-amber-700 hover:bg-amber-200 font-bold transition shadow-sm dark:bg-amber-900/50 dark:text-amber-300">↩ 跟上次範圍相同</button>
         `;
         container.appendChild(controlsDiv);
 
@@ -5800,6 +5801,22 @@ if (savedCount && countSelect) countSelect.value = savedCount;
             btn.classList.toggle('border-blue-200'); btn.classList.toggle('border-slate-200');
             btn.classList.toggle('dark:border-blue-700'); btn.classList.toggle('dark:border-slate-700');
         }
+    },
+
+    applyLastRange() {
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem('biochem_last_range') || 'null'); } catch(e) {}
+        if (!saved || !Array.isArray(saved.chapters)) { this.showAlert('還沒有上次範圍，先選一次範圍開始刷題，下次就能一鍵套用。'); return; }
+        document.querySelectorAll('.chapter-btn').forEach(btn => {
+            const want = btn.dataset.chapter === 'starred' ? !!saved.starred : saved.chapters.includes(btn.dataset.chapter);
+            if (want !== btn.classList.contains('active')) this.toggleFilterBtn(btn);
+        });
+        const countSelect = document.getElementById('quiz-question-count');
+        if (countSelect && saved.count) countSelect.value = saved.count;
+        const onlyWrong = document.getElementById('only-wrong-pool');
+        const includeWrong = document.getElementById('include-wrong-pool');
+        if (onlyWrong) onlyWrong.checked = !!saved.onlyWrong;
+        if (includeWrong) includeWrong.checked = !!saved.includeWrong;
     },
 
     toggleChapterFilter(chapterName) {
@@ -6052,6 +6069,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
         const activeTags = Array.from(activeChapterBtns).map(b => b.dataset.chapter);
         const hasStarred = activeTags.includes('starred');
         const selectedChapters = activeTags.filter(ch => ch !== 'starred');
+        try { localStorage.setItem('biochem_last_range', JSON.stringify({ chapters: selectedChapters, starred: hasStarred, count: document.getElementById('quiz-question-count')?.value || '', onlyWrong: !!document.getElementById('only-wrong-pool')?.checked, includeWrong: !!document.getElementById('include-wrong-pool')?.checked })); } catch(e) {}
 
         let pool = this.state.allQuestions;
 
@@ -7022,7 +7040,7 @@ ${msg}
 
 // ===== 網站更新檢查 =====
 // 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
-const APP_VERSION = 'v2.4';
+const APP_VERSION = 'v2.5';
 let lastUpdateCheckAt = 0;
 
 async function checkForSiteUpdate() {
