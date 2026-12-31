@@ -112,7 +112,7 @@
                 <span class="block mt-1 text-amber-50">生化筆記・分生筆記</span>
             </button>
         </div>
-        <a href="about.html?v=v3.0" class="flex items-center justify-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-bold py-4 rounded-2xl shadow-sm transition">
+        <a href="about.html?v=v3.1" class="flex items-center justify-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 font-bold py-4 rounded-2xl shadow-sm transition">
             <i class="fa-solid fa-circle-info"></i>
             <span>網站介紹：功能與使用方式</span>
         </a>
@@ -408,14 +408,23 @@
             </section>
             <section class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
                 <h3 class="text-lg font-bold mb-2"><i class="fa-solid fa-dna text-purple-500 mr-2"></i>分生區</h3>
-                <button type="button" onclick="app.openNote('notes-ch8-24-9.html?v=v3.0','Ch8・Ch24・Ch9')" class="block w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition mb-3"><span class="font-bold">Ch8・Ch24・Ch9</span></button>
-                <button type="button" onclick="app.openNote('notes-ch25-26.html?v=v3.0','Ch25–Ch26')" class="block w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition mb-3"><span class="font-bold">Ch25–Ch26</span></button>
-                <button type="button" onclick="app.openNote('notes-ch27-28.html?v=v3.0','Ch27–Ch28')" class="block w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition mb-3"><span class="font-bold">Ch27–Ch28</span></button>
+                <button type="button" onclick="app.openNote('notes-ch8-24-9.html?v=v3.1','Ch8・Ch24・Ch9')" class="block w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition mb-3"><span class="font-bold">Ch8・Ch24・Ch9</span></button>
+                <button type="button" onclick="app.openNote('notes-ch25-26.html?v=v3.1','Ch25–Ch26')" class="block w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition mb-3"><span class="font-bold">Ch25–Ch26</span></button>
+                <button type="button" onclick="app.openNote('notes-ch27-28.html?v=v3.1','Ch27–Ch28')" class="block w-full text-left p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-400 transition mb-3"><span class="font-bold">Ch27–Ch28</span></button>
             </section>
         </div>
-        <div id="notes-frame-wrap" class="hidden-view" style="position:fixed;inset:0;z-index:9999;background:#fff">
-            <iframe id="notes-frame" title="複習筆記" class="bg-white" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block"></iframe>
-            <button type="button" onclick="app.closeNote()" aria-label="返回複習區" class="px-3 py-1.5 rounded-full text-sm font-bold bg-slate-800/85 text-white shadow-lg hover:bg-slate-700 transition" style="position:absolute;left:12px;bottom:12px;z-index:10000"><i class="fa-solid fa-arrow-left mr-1"></i>返回複習區</button>
+        <style>
+            @keyframes notesIn{from{opacity:0}to{opacity:1}}
+            #notes-frame-wrap{animation:notesIn .15s ease-out;overscroll-behavior:contain}
+            body.notes-open>nav,body.notes-open #notes-view>:not(#notes-frame-wrap){visibility:hidden}
+            #notes-back-btn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 12px);z-index:10000;min-height:44px;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(15,23,42,.92);color:#fff;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(15,23,42,.35);cursor:pointer}
+            #notes-back-btn:active{transform:scale(.96)}
+            #notes-loading{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:700;background:#f6f7fb}
+            </style>
+        <div id="notes-frame-wrap" class="hidden-view" style="position:fixed;inset:0;z-index:9999;background:#f6f7fb">
+            <div id="notes-loading">載入筆記中…</div>
+            <iframe id="notes-frame" title="複習筆記" onload="if(this.getAttribute('src'))document.getElementById('notes-loading').style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff"></iframe>
+            <button type="button" id="notes-back-btn" onclick="app.closeNote()" aria-label="返回複習區"><i class="fa-solid fa-arrow-left mr-1"></i>返回複習區</button>
             <span id="notes-frame-title" class="hidden"></span>
         </div>
     </div>
@@ -5009,7 +5018,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     },
     renderNoteBoxHtml(qId, compact = false) {
         const currentNote = this.getQuestionNote(qId);
-        const safeVal = currentNote.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeVal = currentNote.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const rows = compact ? 2 : 3;
         return `
             <div class="mt-4 pt-3 border-t border-slate-200/80 dark:border-slate-700/80">
@@ -5081,20 +5090,28 @@ if (savedCount && countSelect) countSelect.value = savedCount;
     },
 
     openNote(src, title) {
-        document.getElementById('notes-list').classList.add('hidden-view');
         document.getElementById('notes-frame-title').textContent = title;
         const frame = document.getElementById('notes-frame');
-        if (frame.getAttribute('src') !== src) frame.setAttribute('src', src);
+        if (frame.getAttribute('src') !== src) {
+            document.getElementById('notes-loading').style.display = '';
+            // 換筆記時重建 iframe，避免在瀏覽器上一頁紀錄裡多塞一筆
+            const fresh = frame.cloneNode(false);
+            fresh.setAttribute('src', src);
+            frame.replaceWith(fresh);
+        }
         document.getElementById('notes-frame-wrap').classList.remove('hidden-view');
+        document.body.classList.add('notes-open');
         document.body.style.overflow = 'hidden';
         window.scrollTo(0, 0);
+        // 讓手機的返回鍵／手勢只關閉筆記，不會直接離開網站
+        if (!history.state || !history.state.note) history.pushState({ note: true }, '');
     },
-    closeNote() {
+    closeNote(fromHistory = false) {
         const wrap = document.getElementById('notes-frame-wrap');
-        const list = document.getElementById('notes-list');
         if (wrap) wrap.classList.add('hidden-view');
+        document.body.classList.remove('notes-open');
         document.body.style.overflow = '';
-        if (list) list.classList.remove('hidden-view');
+        if (!fromHistory && history.state && history.state.note) history.back();
     },
 
     // ==========================================
@@ -5236,7 +5253,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
                         </div>
                         <textarea rows="2" placeholder="記下這題的考點口訣、陷阱或易錯酵素..."
                             oninput="app.saveQuestionNote('${q.id}', this.value); const st = document.getElementById('nb-note-status-${q.id}'); if(st) st.innerText = '已自動儲存 ✓';"
-                            class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-amber-200 dark:border-slate-600 bg-white/90 dark:bg-slate-900/70 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 transition-colors">${this.getQuestionNote(q.id).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
+                            class="w-full px-3 py-2 text-xs sm:text-sm rounded-lg border border-amber-200 dark:border-slate-600 bg-white/90 dark:bg-slate-900/70 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-400 transition-colors">${this.getQuestionNote(q.id).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
                     </div>
                 </div>
 
@@ -6349,7 +6366,7 @@ if (savedCount && countSelect) countSelect.value = savedCount;
             const expDiv = document.createElement('div');
             expDiv.className = 'mt-6 p-4 bg-blue-50 border border-blue-100 dark:bg-blue-900/20 dark:border-blue-800/50 rounded-lg text-sm text-blue-900 dark:text-blue-200 fade-in';
             const currentNote = (typeof this.getQuestionNote === 'function') ? this.getQuestionNote(q.id) : '';
-            const safeNote = currentNote.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeNote = currentNote.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             expDiv.innerHTML = `
                 <p class="font-bold mb-1"><i class="fa-solid fa-lightbulb text-yellow-500 mr-1"></i> 解析 (Explanation):</p>
                 <p>${q.explanation}</p>
@@ -7065,7 +7082,7 @@ ${msg}
 
 // ===== 網站更新檢查 =====
 // 每次更新題庫或功能時，請同步修改這裡的版本號與 version.json。
-const APP_VERSION = 'v3.0';
+const APP_VERSION = 'v3.1';
 let lastUpdateCheckAt = 0;
 
 async function checkForSiteUpdate() {
@@ -7129,6 +7146,8 @@ async function checkForSiteUpdate() {
         // 自用版或離線環境抓不到 version.json 時，靜默略過，不影響刷題。
     }
 }
+
+window.addEventListener('popstate', () => app.closeNote(true));
 
 document.addEventListener('visibilitychange', () => {
     if (!document.hidden) checkForSiteUpdate();
