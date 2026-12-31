@@ -1,0 +1,3456 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>生化 Ch27–Ch28 精細因果複習圖（最終修訂版）</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-alt: #f1f5f9;
+    --surface-hover: #e8eef6;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --flow: #2563eb;
+    --flow-bg: #eff6ff;
+    --act: #059669;
+    --act-bg: #ecfdf5;
+    --inh: #dc2626;
+    --inh-bg: #fef2f2;
+    --fb: #7c3aed;
+    --fb-bg: #f5f3ff;
+    --warn: #d97706;
+    --warn-bg: #fffbeb;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+    --dot: rgba(148, 163, 184, 0.28);
+  }
+  html.dark {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-alt: #1e293b;
+    --surface-hover: #273449;
+    --text: #f1f5f9;
+    --text-muted: #cbd5e1;
+    --text-soft: #94a3b8;
+    --border: #1e293b;
+    --border-strong: #334155;
+    --flow: #60a5fa;
+    --flow-bg: rgba(37, 99, 235, 0.18);
+    --act: #34d399;
+    --act-bg: rgba(5, 150, 105, 0.18);
+    --inh: #f87171;
+    --inh-bg: rgba(220, 38, 38, 0.18);
+    --fb: #a78bfa;
+    --fb-bg: rgba(124, 58, 237, 0.20);
+    --warn: #fbbf24;
+    --warn-bg: rgba(217, 119, 6, 0.18);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
+    --dot: rgba(148, 163, 184, 0.16);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9em;
+    background: var(--surface-alt);
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+
+  /* Diagnostic Banner */
+  #error-banner {
+    display: none;
+    background: #fef2f2;
+    color: #991b1b;
+    border-bottom: 1px solid #fecaca;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 9999;
+  }
+  html.dark #error-banner {
+    background: #450a0a;
+    color: #fecaca;
+    border-bottom-color: #7f1d1d;
+  }
+
+  /* Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    padding: 10px 14px;
+  }
+  .topbar-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .topbar-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+  .topbar-utils {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 180px;
+    max-width: 340px;
+  }
+  .search-input {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .search-input:focus {
+    border-color: var(--flow);
+    background: var(--surface);
+  }
+  .search-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    min-width: 260px;
+    max-height: 360px;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+    padding: 6px;
+    z-index: 80;
+  }
+  .search-dropdown.open { display: block; }
+  .search-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .search-item:hover { background: var(--surface-alt); }
+  .search-item small {
+    display: block;
+    color: var(--text-soft);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 99px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .stat-pill strong { color: var(--act); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 13px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--surface-hover); color: var(--text); }
+  .tab-btn.active {
+    background: var(--flow);
+    border-color: var(--flow);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(15, 23, 42, 0.08);
+    color: inherit;
+  }
+  .tab-btn.active .badge { background: rgba(255, 255, 255, 0.22); }
+
+  /* Generic Buttons & Tags */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-alt); }
+  .btn:active { transform: scale(0.98); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-primary { background: var(--flow); border-color: var(--flow); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-ok { background: var(--act-bg); border-color: var(--act); color: var(--act); }
+  .btn-ok.is-on { background: var(--act); color: #fff; }
+  .btn-warn { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+  .btn-danger-solid { background: var(--inh); border-color: var(--inh); color: #fff; }
+  .btn-danger-solid:hover { opacity: 0.92; background: var(--inh); }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 99px;
+    font-size: 10.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .t-flow { background: var(--flow-bg); color: var(--flow); }
+  .t-act { background: var(--act-bg); color: var(--act); }
+  .t-inh { background: var(--inh-bg); color: var(--inh); }
+  .t-fb { background: var(--fb-bg); color: var(--fb); }
+  .t-warn { background: var(--warn-bg); color: var(--warn); }
+  .t-gray { background: var(--surface-alt); color: var(--text-soft); border: 1px solid var(--border); }
+
+  /* Views */
+  .view {
+    display: none;
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .view.active { display: flex; flex-direction: column; }
+  .page-pad {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 16px;
+  }
+  .panel-card h2 { margin: 0 0 6px; font-size: 17px; }
+  .panel-card h3 { margin: 0 0 10px; font-size: 15px; }
+  .sub-note { font-size: 12.5px; color: var(--text-soft); line-height: 1.55; margin: 0; }
+
+  /* Skeleton Tab ① */
+  .engine-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .engine-card {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--e-col, var(--flow));
+    border-radius: 11px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .engine-card h4 { margin: 0; font-size: 14px; color: var(--text); }
+  .engine-card .e-where { font-size: 11.5px; color: var(--text-soft); line-height: 1.45; }
+  .engine-card .e-rule { font-size: 12.5px; line-height: 1.55; color: var(--text); }
+  .exc-box {
+    margin-top: 4px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .red-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill-btn {
+    padding: 6px 11px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill-btn.active {
+    background: var(--text);
+    color: var(--surface);
+    border-color: var(--text);
+  }
+  .red-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 10px;
+  }
+  .red-item {
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--inh);
+    border-radius: 11px;
+    background: var(--surface);
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    transition: border-color 0.15s, opacity 0.15s;
+  }
+  .red-item.restored { border-left-color: var(--warn); }
+  .red-item.done { border-left-color: var(--act); opacity: 0.78; }
+  .red-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .red-head label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .red-head input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: var(--act);
+    cursor: pointer;
+  }
+  .red-body {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .jump-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+  .chip-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 99px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--flow);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip-jump:hover { background: var(--flow-bg); border-color: var(--flow); }
+
+  /* Map Layout Tab ② */
+  .map-shell {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr) 360px;
+    min-height: calc(100dvh - 118px);
+    position: relative;
+  }
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+    max-height: calc(100dvh - 118px);
+  }
+  .stage-group { margin-bottom: 14px; }
+  .stage-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-soft);
+    padding: 4px 6px;
+    letter-spacing: 0.02em;
+  }
+  .unit-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text);
+    padding: 8px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .unit-btn:hover { background: var(--surface-alt); }
+  .unit-btn.active {
+    background: var(--flow-bg);
+    border-color: var(--flow);
+    color: var(--flow);
+    font-weight: 700;
+  }
+  .unit-btn-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .u-num {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .unit-btn.active .u-num { background: var(--flow); color: #fff; }
+  .u-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .u-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+    flex-shrink: 0;
+    background: var(--border-strong);
+  }
+  .u-dot.done { background: var(--act); }
+
+  /* Center Map Area */
+  .map-center {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--bg);
+  }
+  .unit-header {
+    padding: 12px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .unit-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .unit-header h2 {
+    margin: 0;
+    font-size: 16.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .unit-causal {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .canvas-toolbar {
+    padding: 8px 14px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .leg-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .leg-dot i {
+    display: inline-block;
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+  }
+  .zoom-ctrls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  #canvas-viewport {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 380px;
+    overflow: hidden;
+    background-image: radial-gradient(var(--dot) 1.2px, transparent 1.2px);
+    background-size: 20px 20px;
+    cursor: grab;
+    touch-action: none;
+  }
+  #canvas-viewport.dragging { cursor: grabbing; }
+  #canvas-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+  }
+  #unit-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
+  }
+  #unit-labels-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 3;
+  }
+  #unit-groups-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  #unit-nodes-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .edge-path {
+    fill: none;
+    transition: opacity 0.16s, stroke-width 0.16s;
+  }
+  .edge-path.dim { opacity: 0.24; }
+  .edge-path.lit { stroke-width: 3; }
+  .edge-lbl-group {
+    transition: opacity 0.16s;
+  }
+  .edge-lbl-group.dim { opacity: 0.28; }
+  .edge-lbl-bg {
+    fill: var(--surface);
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    opacity: 0.96;
+  }
+  .edge-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .group-frame {
+    position: absolute;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 13px;
+    background: rgba(148, 163, 184, 0.06);
+    pointer-events: none;
+    z-index: 0;
+  }
+  html.dark .group-frame { background: rgba(148, 163, 184, 0.05); }
+  .group-lbl {
+    position: absolute;
+    top: -11px;
+    left: 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 8px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+
+  .node-card {
+    position: absolute;
+    text-align: left;
+    background: var(--surface);
+    border: 1.5px solid var(--border-strong);
+    border-top: 4px solid var(--n-color, var(--flow));
+    border-radius: 11px;
+    padding: 9px 10px 10px;
+    box-shadow: var(--shadow-sm);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: transform 0.12s, box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  .node-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--n-color, var(--flow));
+  }
+  .node-card.selected {
+    border-color: var(--n-color, var(--flow));
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22), var(--shadow-md);
+  }
+  .node-card.dim { opacity: 0.52; }
+  .n-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .n-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .n-brief {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-soft);
+  }
+
+  /* Right Detail Panel */
+  #detail-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 14px;
+    overflow-y: auto;
+    max-height: calc(100dvh - 118px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .dp-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dp-head h3 { margin: 4px 0 2px; font-size: 15.5px; line-height: 1.35; }
+  .dp-src { font-size: 11.5px; color: var(--text-soft); }
+  .dp-pts {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .trap-box {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn);
+    border-left: 4px solid var(--warn);
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .dp-section-lbl {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--text-soft);
+    margin: 0 0 6px;
+  }
+  .dp-textarea {
+    width: 100%;
+    min-height: 78px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.5;
+    resize: vertical;
+  }
+  .dp-textarea:focus { outline: none; border-color: var(--flow); background: var(--surface); }
+  .mini-quiz {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    background: var(--surface-alt);
+    margin-bottom: 8px;
+  }
+  .mini-quiz-q { font-size: 12.5px; font-weight: 700; line-height: 1.48; margin: 4px 0 8px; }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 7px 10px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .opt-btn:hover { background: var(--surface-hover); }
+  .opt-btn.right { background: var(--act-bg); border-color: var(--act); color: var(--act); font-weight: 700; }
+  .opt-btn.wrong { background: var(--inh-bg); border-color: var(--inh); color: var(--inh); font-weight: 700; }
+  .opt-btn.verify-sel { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); font-weight: 700; }
+  .q-exp {
+    margin-top: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    padding: 7px 9px;
+    border-radius: 7px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  /* Tables Tab ③ */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    -webkit-overflow-scrolling: touch;
+  }
+  table.cmp-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  table.cmp-tbl th {
+    background: var(--surface-alt);
+    color: var(--text);
+    font-weight: 800;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table.cmp-tbl td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    color: var(--text);
+  }
+  table.cmp-tbl tr:last-child td { border-bottom: 0; }
+  details.low-box {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 11px 14px;
+  }
+  details.low-box summary {
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+  details.low-box ul {
+    margin: 10px 0 2px;
+    padding-left: 20px;
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--text-muted);
+  }
+
+  /* Quiz Tab ④ */
+  .quiz-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .sel-ctrl {
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .quiz-card.verify-card {
+    border-color: var(--warn);
+    border-left: 4px solid var(--warn);
+  }
+  .quiz-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .quiz-q {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.55;
+    margin: 0 0 10px;
+  }
+  .quiz-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 7px;
+  }
+  .quiz-opts .opt-btn { margin-bottom: 0; font-size: 13px; padding: 9px 11px; }
+
+  /* Errata Tab ⑤ */
+  .progress-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .prog-box {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .prog-box-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .prog-bar {
+    height: 8px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    overflow: hidden;
+  }
+  .prog-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--act);
+    transition: width 0.2s;
+  }
+  .note-dump-item {
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .note-dump-item strong { display: block; margin-bottom: 4px; color: var(--flow); font-size: 12.5px; }
+
+  /* Mobile Drawers & Backdrop */
+  #backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 60;
+  }
+  #backdrop.open { display: block; }
+  .mobile-only { display: none; }
+
+  /* Custom Confirm Modal (No window.confirm) */
+  #confirm-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 9998;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #confirm-modal.open { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    box-shadow: var(--shadow-md);
+    width: 100%;
+    max-width: 410px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-card h3 { margin: 0; font-size: 15.5px; color: var(--inh); }
+  @media (min-width: 1121px) and (max-width: 1380px) {
+    .map-shell { grid-template-columns: 236px minmax(0, 1fr) 324px; }
+  }
+  @media (max-width: 1120px) {
+    .map-shell { grid-template-columns: 245px minmax(0, 1fr); }
+    #detail-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(390px, 92vw);
+      max-height: 100dvh;
+      z-index: 70;
+      transform: translateX(102%);
+      transition: transform 0.22s ease;
+      box-shadow: var(--shadow-md);
+    }
+    #detail-panel.open { transform: translateX(0); }
+    .btn.mobile-detail-btn { display: inline-flex; }
+  }
+  @media (max-width: 780px) {
+    .map-shell { grid-template-columns: minmax(0, 1fr); }
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(300px, 86vw);
+      max-height: 100dvh;
+      z-index: 70;
+      transform: translateX(-102%);
+      transition: transform 0.22s ease;
+      box-shadow: var(--shadow-md);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-only { display: inline-flex; }
+    #canvas-viewport { min-height: 410px; }
+  }
+  .btn.mobile-detail-btn { display: none; }
+  @media (max-width: 1120px) { .btn.mobile-detail-btn { display: inline-flex; } }
+  .quiz-card.search-hit { outline: 3px solid #2563eb; outline-offset: 2px; }
+  .quiz-card { scroll-margin-top: 12px; }
+@media (max-width: 600px) {
+    .topbar { position: static; }
+    .topbar-inner { padding: 6px 10px; gap: 6px; }
+    .brand p, .brand-logo, .stat-pill, .legend { display: none; }
+    .unit-header p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+    .unit-header-top > div:first-child { flex-basis: 100% !important; }
+    .unit-header .jump-row { flex-wrap: nowrap; overflow-x: auto; }
+    .unit-header .jump-row > * { flex: 0 0 auto; }
+    .brand h1 { font-size: 14px; }
+    .tab-btn { padding: 6px 10px; }
+    .unit-header { padding: 8px 10px; gap: 4px; }
+    .unit-header h2 { font-size: 14px; }
+    #canvas-viewport { min-height: 62svh; }
+  }
+</style>
+</head>
+<body>
+
+<div id="error-banner" role="alert"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row1">
+      <div class="brand">
+        <div class="brand-logo" style="padding:0;overflow:hidden"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAKa0lEQVR42u2dXYxcZRnH/897zpnP/eh22UBTbPlIaS2xUExb0wbSGpW00htFMUYUYyDxI4EYwo3xBkxI9kLQcCEkUBMbTUAD1TYFg4U0QQSsQSG0Ki1QtQXastvuzuzOnPO+jxdnupR2P2a3s1PeM/9f5mIzOzNnZ89v/s/7dd6RDfdWQchkGP4LCOUglINQDkI5COUglINQDkI5COUglIMQykEoB6EchHIQykEoB6EchHIQykEoByGUg1AOQjnIPBBm+L2JtOMoqpTDQxLbjqMEhnJ4GBu9pXnPDgUqNc1qeISZ1CKx6C3KtttzXQVRnZf6kr7s6Lh++5H6yTENgwzWl4wnRyk3v9kRmDa1bChH69scqpjX5GhPs4ZyzEt4pFrM04d74vWzCsc5COUglINQDkI5COUglINQDkI5COUglIOQc8jy3IpTuHTi7aP3y+xnW1Sh59wjgFPK4SEClHIwArRibkzknJcRACjlIJTDI1RhBJW63rW9ftYaPmMwMoab14abVwVOYZo4senDdv/D/vblpLsI5z7yW+tQqauRbK4kzWZyiCBxePFNd9Y5Cw1OVNzaK4PUoWY+9enDDp/Q5/Yn/WWTuLMPVMxlduI+y2WlK3/2nYFB7CQ3+zedC9FTlK4CrJskWlhWvGyQnm2Mwrq5lABVWNdo4bIrSwjlIJSDUA5COQjlIJSDUA5COQjlIJSDUA5CKAehHIRyEMpBKAehHIRyEMpBKAehHIRQDkI5COUglINQDkI5COX4+JHtrzqgHHNHgTiZ0xOVcmTbDEUhlNVLTfP5ke7+s/GTZkFJzt2cg3Jk5a0KRsaxfplZc4Vpcs+n1CGnuGLAbL4mPDWW5e+C7PTkMILbbojmVoxu3RD2FNFR4WE6KjY2XGWuWzqL2Jh4riqW9MuWDgsPw9hoPjy+0WHhYRgbDA+WlfOKjc4MD8PYYHh0elk5/9jowPAwjA2GR0eXlVbFRqeFh2FsMDw6t6y0NjY6KjwMY4Ph0aFlZT5io3PCwzA2GB6dWFbmLzY6JDwMY4Ph0XFlZb5joxPCwzA2GB6dVVbaExuZDw/D2GB4dFBZaWdsZDs8DGOD4dEpZaX9sXFmeHQXMhUehrHRkqM7hyX9ctsN0akxzUx4GMZGC4vLLeuCxX2mnmTkclzD2GgJ6YVxPUX56rpwtKaGcngXG05hXePmHHQewuNLa4JLsxIepkNiI/0OeiMITONmDAStVCQNj96ifCUr4RFmPjb0tBZOceCIe+0/7tS45kK5erFZuVhKOUnVaeEiwi+vCZ54yQxXNQz83rghzEBsXL98ythQbcT7Ey8nj7+UHD6hY3VVQIAokEsWyOeuDu7YFJXzrfFDBNY1wuOBp+sLy2J9lsNkODZSM0bG9c5f1e57Kn7nuOZC9JVlYVn6ylLO48Sobtsbf/Ph8QNHXRotLQyPDLQ8jO+xMVVrQxUKVOu4a3v9T2/YhV0oRNAzG6SKKMDCLnn7mH7/l7WD77fGjyy1PExmYwMwgl/siV980w50S2InOfGqSCy6i/iggp/siOtJ44kMD7/lmD420nv2H3G/+XNyUZfEdrqXSix6S3jlkH3qb0k61snwyEJZmaa1AWDPG7aWaDMfXOeQD+XZ1+1EA5bh4ascM45tGIF12PeWy4XSTGdSgUKEN9/V909pel4ZHn6Xlek7KdW6Hh3WKGiqDaGKwODkmP73A21JsyMb4WGyFxsT53u2XQ9FKwfUMxAeJmOxkZ4VBQqRLCwjabJ1KXCKUg4XdbX47/Q6PEwmY8M55EJ8aompJ019ZAWoJ1jaL5f2G0XL5nV9Dw+TsdiYOCsANq4ItanOCgJBpa7rrwpC04KubGbCw2QvNnB6mm3tlWbTymCoinDad2kMxmMs7Te3rAu11ctBvA4Pk73YmKgUocE9X4wGumW0hjCYIjMMrMV4jHtuii7qFp2H71TwNzxM9mLjzI/s4j556Fu5gW4ZqkBweiWHwJz+YXQcicN9N+c2rgism/llFR/Oztjm1oL4Gx4mk7FxZnFZschs/25+6+ogdhiq6MkxHa1hZEyHKlqt45qlZtvt+a2rA6czX1Xg9EPD0pugqQ6zp+EhG+6t+hIb1y83P781P9uFFxOPf+uYvnTQ/v2wGxnTXCgrF5u1V5pVnzBobrFP+hjr8MK/7b+OKoCrFsmGZUFgmnq6dQgMHtubNNZ5+HAFgzeLfQRzXFw+MRx++YBcPhB+7TNT2jOjGS8fcj/dHR84atMejTFYsSj44eZobRPf0TERHo//xQxXNQo9WCRmvIiN0Ro+e3Wweq6Ly0UahT9dxpHe0p+BZs14/oC949Hawfdcb1H6ytJXlt6iHHzP3fFo7fkDdsa1ICJwQG9Rvr4+HI/hRWHxQA4RxFbXLwvk/L5LK11dbKRxS3+ekXSmZriqgzvjfIRS/iMN0lIe+QiDO+PhqspMM3YCKLBhWZCP/Fhb6oEcTlHOy7a98VClNVOmsz26ALtetYdPuGJ09tWO1qEY4fAJt+tVO2PjVBUCPPRsHFs/2qQeyKGKfIh3jrsHn4mlRSs9Z5VbAF45ZKNAJj20U0SBvHLIYtoxkrRB+uS+5NnXbXe+3e8iy11Z69BXlh377HP7bdDqEe5miO10rQQBpl9spgpj8L8h/dkzcXcRvlxr7c04h1MUIgzuiocqM1f31uYWgIt7xU4xTyMCq3pxr2DqJlFamwZ31YeriPy5mMUbOVSRj3BkqN3FJRXipmtDI5MXDQGMyE3XhlOVlYmCsucN1+vVBi8+jZBahwWldheXtI963WVm6+rg3ZMaBTACaTiBKMC7J3Xr6uC6y6a8qurDglLwo6nhpRwXqrikXei7t0Q3rgqOj6JSQ+KQOFRqOD6KG1cFd2+J0p7IJH8wvCwoKcGSTT/yy48oxLERHa5i08qgPRsuiACCQiSbV4VL+s3JqtYtCpEsv8T84PPRnV+I8pFAJqkpThEInvxr8the21fyb9MfP+ZWzo36kXE88p38msvbtyFHeolteqhTYwqgpyhIl51OdkFDGhLDVb3lodrIuJcXVfu6+jwKMLizXq0DaFdxEQga0/Q9RekpSjp9L1O0Q51CBA8+E79/SnOhl5fbeymHUxRzOHBUH94Tm/YOi6XT9KqN4c6pZvmdQ2Dw3H67Y5/1dwtKX5PDOvSVsP2FZN/bLp00b2sxlukGQ9PpmKGKDu6KCxH83YTB8wupDe7/Q1uLS5PBlhaUI0POlzm2rMnhFOUc/nkhist0f9UZBWVBSbzeltTvnX2S08XlhhXBpy8zscWFXaGZdp2Gqjq4My5Eng15ZU2OiUbi/b+v//p7hdyFfjfpEvcHdsdHhp3vsZEFOdKey6Fj+uPf1ZcvMq3aQ2FuAyEiGK7oH1+zPUXJwD7XXg6CTdJ0ElRqqH8Mtmczgp6iqGbgn5qJstJonObR9fFYX5WZvfEzIkfqBxSEXVlCOQjlIJSDUA5COQjlIJSDEMpBKAehHIRyEMpBKAehHIRyEMpBKAchlINQDkI5COUglINQDkI5COUglINQDkIoB6EcZA78H9fTGgwZkzahAAAAAElFTkSuQmCC" alt="logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></div>
+        <div>
+          <h1>生化 Ch27–Ch28 精細因果複習圖（最終修訂版）</h1>
+          <p>Lehninger 8e・6 份講義・19 單元・動態貼齊因果線</p>
+        </div>
+      </div>
+
+      <div class="topbar-utils">
+        <div class="search-wrap">
+          <input type="search" id="global-search" class="search-input" placeholder="全域搜尋（如 SIRT、SECIS、HSR1、M6P）" autocomplete="off">
+          <div id="search-dropdown" class="search-dropdown"></div>
+        </div>
+        <div class="stat-pill">單元 <strong id="top-u-stat">0/19</strong></div>
+        <div class="stat-pill">紅燈 <strong id="top-r-stat">0/19</strong></div>
+        <button type="button" id="theme-btn" class="btn btn-sm" aria-label="切換深淺色模式">🌙 深色</button>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="主分頁">
+      <button type="button" class="tab-btn active" data-tab="skeleton" aria-selected="true">① 橫向骨架與紅燈</button>
+      <button type="button" class="tab-btn" data-tab="map" aria-selected="false">② 19 單元因果圖</button>
+      <button type="button" class="tab-btn" data-tab="tables" aria-selected="false">③ 跨章速記總表</button>
+      <button type="button" class="tab-btn" data-tab="quiz" aria-selected="false">④ 國考刷題庫 <span id="top-quiz-count" class="badge">75</span></button>
+      <button type="button" class="tab-btn" data-tab="errata" aria-selected="false">⑤ 進度與備份</button>
+    </nav>
+  </div>
+</header>
+
+<!-- TAB 1: Skeleton & Red-light -->
+<section id="view-skeleton" class="view active">
+  <div class="page-pad">
+    <div class="panel-card">
+      <h2>跨章節共通引擎（4 條骨架縫起全部 6 份講義）</h2>
+      <p class="sub-note">不要把 19 個單元當成孤立劇情背，遇到名詞直接套進這 4 條統一邏輯，特別留意琥珀框裡的例外。</p>
+      <div id="engines-grid" class="engine-grid"></div>
+    </div>
+
+    <div class="panel-card">
+      <div class="red-toolbar">
+        <div>
+          <h2 style="margin-bottom:2px;">19 項易混淆詞對 ＋ 紅燈死穴清單</h2>
+          <p class="sub-note">標示「★」項目為已修正或補回的關鍵盲點（特別留意 #1 trp 弱化變體）。</p>
+        </div>
+        <div class="filter-pills">
+          <button type="button" class="pill-btn active" data-rfilter="all">全部 (19)</button>
+          <button type="button" class="pill-btn" data-rfilter="todo">只看未掌握</button>
+          <button type="button" class="pill-btn" data-rfilter="restored">只看 ★ 修正與補回</button>
+        </div>
+      </div>
+      <div id="red-list" class="red-list"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2: 19-Unit Causal Map -->
+<section id="view-map" class="view">
+  <div class="map-shell">
+    <aside id="unit-sidebar" class="sidebar" aria-label="19 單元目錄"></aside>
+
+    <main class="map-center">
+      <div class="unit-header">
+        <div class="unit-header-top">
+          <div style="min-width:0;flex:1;">
+            <h2 id="unit-title">單元載入中…</h2>
+            <p id="unit-causal" class="unit-causal"></p>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <button type="button" id="open-sidebar-btn" class="btn btn-sm mobile-only">☰ 目錄</button>
+            <button type="button" id="open-detail-btn" class="btn btn-sm mobile-detail-btn">詳細重點</button>
+            <button type="button" id="unit-master-btn" class="btn btn-sm btn-ok">○ 標記掌握</button>
+          </div>
+        </div>
+        <div id="unit-jumps" class="jump-row"></div>
+      </div>
+
+      <div class="canvas-toolbar">
+        <div class="legend">
+          <span class="leg-dot"><i style="background:var(--flow);"></i>流程</span>
+          <span class="leg-dot"><i style="background:var(--act);"></i>活化</span>
+          <span class="leg-dot"><i style="background:var(--inh);"></i>抑制</span>
+          <span class="leg-dot"><i style="background:var(--fb);border-top:2px dashed var(--fb);height:0;"></i>回饋/RNA</span>
+          <span class="leg-dot"><i style="background:var(--warn);"></i>紅燈</span>
+          <span class="leg-dot" style="color:var(--text-soft);">虛線框＝獨立平行主題（非上下游因果）</span>
+        </div>
+        <div class="zoom-ctrls">
+          <button type="button" id="zoom-out-btn" class="btn btn-sm" aria-label="縮小">−</button>
+          <span id="zoom-lbl" class="mono" style="font-size:12px;font-weight:700;min-width:44px;text-align:center;">100%</span>
+          <button type="button" id="zoom-in-btn" class="btn btn-sm" aria-label="放大">+</button>
+          <button type="button" id="zoom-fit-btn" class="btn btn-sm">適應</button>
+        </div>
+      </div>
+
+      <div id="canvas-viewport">
+        <div id="canvas-stage">
+          <svg id="unit-svg">
+            <defs>
+              <marker id="arr-flow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 z" fill="#2563eb"></path>
+              </marker>
+              <marker id="arr-activate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 z" fill="#059669"></path>
+              </marker>
+              <marker id="arr-inhibit" markerWidth="8" markerHeight="10" refX="6" refY="5" orient="auto">
+                <line x1="6" y1="1" x2="6" y2="9" stroke="#dc2626" stroke-width="2.4"></line>
+              </marker>
+              <marker id="arr-feedback" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 z" fill="#7c3aed"></path>
+              </marker>
+              <marker id="arr-warn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 z" fill="#d97706"></path>
+              </marker>
+            </defs>
+            <g id="unit-edges-g"></g>
+          </svg>
+          <div id="unit-groups-layer"></div>
+          <div id="unit-nodes-layer"></div>
+          <svg id="unit-labels-svg">
+            <g id="unit-labels-g"></g>
+          </svg>
+        </div>
+      </div>
+    </main>
+
+    <aside id="detail-panel" aria-label="節點詳細重點"></aside>
+  </div>
+</section>
+
+<!-- TAB 3: Comparison Tables -->
+<section id="view-tables" class="view">
+  <div class="page-pad">
+    <div class="panel-card">
+      <h2>跨章高密度比較總表（6 張）</h2>
+      <p class="sub-note" style="margin-bottom:12px;">區分物種數值（E. coli／酵母／人類）與最新文獻校正，並將低投報率資訊收納於最下方附錄。</p>
+      <div id="table-tabs" class="filter-pills"></div>
+    </div>
+    <div id="table-render-box"></div>
+  </div>
+</section>
+
+<!-- TAB 4: Exam Quiz Bank -->
+<section id="view-quiz" class="view">
+  <div class="page-pad">
+    <div class="panel-card">
+      <div class="quiz-toolbar">
+        <div>
+          <h2 style="margin-bottom:3px;">實戰國考題刷題庫（<span id="q-total-num">75</span> 題不重複）</h2>
+          <p id="q-score-line" class="sub-note">統計中…</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="q-unit-filter" class="sel-ctrl" aria-label="依單元篩選"></select>
+          <select id="q-st-filter" class="sel-ctrl" aria-label="依狀態篩選">
+            <option value="all">全部題目</option>
+            <option value="unanswered">未作答</option>
+            <option value="wrong">答錯題（不含待核對）</option>
+            <option value="verify">黃色待核對原卷 (2)</option>
+          </select>
+          <button type="button" id="q-clear-all" class="btn btn-sm">重置刷題紀錄</button>
+        </div>
+      </div>
+    </div>
+    <div id="quiz-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+  </div>
+</section>
+
+<!-- TAB 5: Errata & Export -->
+<section id="view-errata" class="view">
+  <div class="page-pad">
+    <div class="panel-card">
+      <div class="quiz-toolbar">
+        <div>
+          <h2 style="margin-bottom:3px;">複習進度・備份與還原</h2>
+          <p class="sub-note">進度、紅燈掌握與各節點筆記皆自動保存（若裝置阻擋 localStorage 則自動降級至記憶體保存）。</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="copy-notes-btn" class="btn btn-sm btn-primary">一鍵複製全部筆記</button>
+          <button type="button" id="export-json-btn" class="btn btn-sm">匯出 JSON</button>
+          <button type="button" id="reset-state-btn" class="btn btn-sm btn-danger-solid">清除全部紀錄</button>
+        </div>
+      </div>
+      <div id="progress-grid" class="progress-grid"></div>
+      <div id="copy-fallback-wrap" style="display:none;margin-top:12px;">
+        <p id="copy-status-msg" class="sub-note" style="margin-bottom:6px;color:var(--act);font-weight:700;"></p>
+        <textarea id="copy-fallback-ta" class="dp-textarea mono" style="min-height:140px;" readonly></textarea>
+      </div>
+    </div>
+
+    <style>
+.bk-card{margin-top:14px;border:1px solid #bfdbfe;border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#eff6ff,#f0fdf4);color:#1e293b}
+.bk-card h3{margin:0 0 4px;font-size:17px}
+.bk-card p{margin:0 0 12px;font-size:13px;color:#475569;line-height:1.6}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bk-btn{appearance:none;border:0;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:700;cursor:pointer;background:#2563eb;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.bk-btn.alt{background:#fff;color:#1d4ed8;border:1.5px solid #93c5fd;box-shadow:none}
+.bk-btn:active{transform:scale(.98)}
+.bk-msg{margin-top:10px;font-size:13px;font-weight:700;color:#047857;min-height:18px}
+.bk-ta{width:100%;box-sizing:border-box;margin-top:10px;border:1.5px solid #93c5fd;border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:110px;background:#fff;color:#1e293b}
+.bk-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.bk-row .bk-btn{flex:1;min-width:140px}
+</style>
+<div class="bk-card" id="bk-card">
+<h3>💾 備份與還原（進度＋筆記）</h3>
+<p>筆記存在這台裝置的瀏覽器裡。換裝置或清瀏覽器資料前，先匯出備份；還原時選檔或貼上 JSON 即可。匯入會覆蓋目前進度。</p>
+<div class="bk-grid">
+<button type="button" class="bk-btn" id="bk-download">⬇ 匯出 JSON（下載）</button>
+<button type="button" class="bk-btn alt" id="bk-copy">📋 複製 JSON</button>
+<button type="button" class="bk-btn alt" id="bk-import-file-btn">📂 匯入 JSON（選檔）</button>
+<button type="button" class="bk-btn alt" id="bk-import-paste-btn">✏️ 匯入 JSON（貼上）</button>
+</div>
+<input type="file" id="bk-import-file" accept=".json,application/json" hidden>
+<textarea class="bk-ta" id="bk-ta" style="display:none" placeholder="把備份 JSON 整段貼在這裡"></textarea>
+<div class="bk-row" id="bk-paste-row" style="display:none"><button type="button" class="bk-btn" id="bk-import-confirm">確認匯入（覆蓋目前進度）</button></div>
+<div class="bk-msg" id="bk-msg"></div>
+</div>
+
+
+    <div class="panel-card">
+      <h3>我在 19 單元填寫的所有個人筆記／家教提問</h3>
+      <div id="tutor-notes-box"></div>
+    </div>
+  </div>
+</section>
+
+<div id="backdrop"></div>
+
+<!-- Built-in Confirmation Modal (No window.confirm / alert) -->
+<div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+  <div class="modal-card">
+    <h3 id="cm-title">確認清除</h3>
+    <p id="cm-desc"></p>
+    <div class="modal-actions">
+      <button type="button" id="cm-cancel" class="btn btn-sm">取消</button>
+      <button type="button" id="cm-ok" class="btn btn-sm btn-danger-solid">確定清除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* --------------------------------------------------------------
+   * 1. Error Diagnostics & Safe Storage
+   * -------------------------------------------------------------- */
+  function nowTimeStr() {
+    try {
+      var d = new Date();
+      return d.toLocaleTimeString("zh-TW", { hour12: true });
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function showErr(msg) {
+    var b = document.getElementById("error-banner");
+    if (!b) return;
+    b.style.display = "flex";
+    b.innerHTML = "<span>[" + nowTimeStr() + "] 系統診斷：" + String(msg).replace(/</g, "&lt;") + "</span>" +
+      "<button type='button' class='btn btn-sm' id='err-close'>✕</button>";
+    var ec = document.getElementById("err-close");
+    if (ec) {
+      ec.addEventListener("click", function () { b.style.display = "none"; });
+    }
+  }
+
+  window.onerror = function (msg, src, line, col) {
+    showErr("[GLOBAL] " + msg + (line ? " (L" + line + ":" + col + ")" : ""));
+    return false;
+  };
+  window.addEventListener("unhandledrejection", function (ev) {
+    showErr("[PROMISE] " + (ev && ev.reason ? ev.reason : "Unknown rejection"));
+  });
+
+  var STORE_KEY = "biochem_ch27_28_v5_clean";
+  var memFallback = null;
+
+  function defaultState() {
+    return { theme: "light", mastered: {}, redMastered: {}, notes: {}, quizAns: {} };
+  }
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            theme: parsed.theme === "dark" ? "dark" : "light",
+            mastered: parsed.mastered || {},
+            redMastered: parsed.redMastered || {},
+            notes: parsed.notes || {},
+            quizAns: parsed.quizAns || {}
+          };
+        }
+      }
+    } catch (e) {
+      if (memFallback) return memFallback;
+    }
+    return defaultState();
+  }
+
+  function saveState() {
+    memFallback = state;
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* Ignore storage quota or iframe restrictions */
+    }
+  }
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  var state = loadState();
+  var KIND_TAG = {
+    flow: { cls: "t-flow", lbl: "流程", col: "#2563eb" },
+    activate: { cls: "t-act", lbl: "活化", col: "#059669" },
+    inhibit: { cls: "t-inh", lbl: "抑制", col: "#dc2626" },
+    feedback: { cls: "t-fb", lbl: "回饋/RNA", col: "#7c3aed" },
+    warn: { cls: "t-warn", lbl: "紅燈", col: "#d97706" }
+  };
+
+  /* --------------------------------------------------------------
+   * 2. Cross-Chapter Engines & 19 Red-Light Checklist
+   * -------------------------------------------------------------- */
+  var ENGINES = [
+    {
+      title: "① GTP / GDP 分子開關",
+      col: "#2563eb",
+      where: "Ras (U10)、eIF2/eIF2B (U13/15)、EF-Tu/EF-Ts、EF-G (U14)、SRP/SR (U16)、Ran (U17)、Dynamin (U17)",
+      rule: "多數情況「<strong>GTP 態＝結合／動作；GDP 態＝放開／回收</strong>」，靠 <strong>GEF</strong> 將 GDP 換回 GTP（SOS、eIF2B、EF-Ts、Ran-GEF），靠 <strong>GAP</strong>（如胞質 RanGAP）觸發水解。",
+      exc: "<strong>例外必背：</strong>① <strong>Ran-GTP</strong> 結合 importin 反而是「<strong>放貨</strong>」（解離 NLS 核蛋白）；② <strong>EF-G</strong> 移位靠 GTP 水解驅動，非典型 GEF/GAP 搭檔（Dynamin 亦非典型）；③ 核輸入方向性靠耗能維持的 Ran-GTP 濃度梯度。"
+    },
+    {
+      title: "② 磷酸化「反向陷阱」",
+      col: "#dc2626",
+      where: "PKA→CREB (U10)、TFIIH→CTD (U9)、eIF2α (U15)、4E-BP (U15)",
+      rule: "<strong>千萬別背「磷酸化＝關」：</strong><br>• <strong>CREB-P / Pol II CTD-P</strong> → <strong>開轉錄</strong><br>• <strong>eIF2α-P</strong> → 鎖死 eIF2B → <strong>關轉譯</strong><br>• <strong>4E-BP-P</strong> → 失去抑制力鬆手 → <strong>開轉譯</strong>",
+      exc: "同一題庫常把 eIF2α-P 與 4E-BP-P 並排考反向方向！"
+    },
+    {
+      title: "③ RNA 當調控／工具主角",
+      col: "#7c3aed",
+      where: "sRNA/Hfq、Riboswitch (U7)、lethe (U9)、GAS5/SRA (U10)、miRNA/siRNA/HSR1/7SK/B2 (U15)、tmRNA (U14)、7SL-RNA (U16)、gRNA (U11)",
+      rule: "考「哪條 RNA 幹嘛」，統一抓三格：<strong>位置 ＋ 綁誰 ＋ 開或關</strong>。<br>例：7SL-RNA（胞質 SRP，暫停延伸送 ER）；lethe（綁 NF-κB 關轉錄）；HSR1（協 eEF1A 促 HSF1 三聚化開熱休克）。",
+      exc: "mRNA 自己也能當開關：<strong>cis Riboswitch</strong>（綁 TPP 等配體），區別於獨立分子的 <strong>trans sRNA</strong>。"
+    },
+    {
+      title: "④ 蛋白「標籤 → 專車 → 終點」",
+      col: "#059669",
+      where: "N 端疏水訊號 (U16)、M6P (U16)、NLS (U17)、poly-Ub (U18)",
+      rule: "• <strong>N 端疏水 13–36 aa（切除）</strong>→ SRP → <strong>ER</strong><br>• <strong>N-醣基化＋高基氏體 M6P</strong> → M6P 受體 → <strong>溶酶體</strong><br>• <strong>NLS 鹼性 K/R（不切除）</strong>→ Importin/Ran → <strong>細胞核</strong><br>• <strong>poly-Ub（接 Lys）</strong>→ <strong>26S 蛋白酶體</strong>",
+      exc: "<strong>細胞質蛋白</strong>沒有 targeting signal，合成完直接留在原地。"
+    }
+  ];
+
+  var RED_LIST = [
+    { id: "r1", restored: true, title: "1. 【★ 已修正】trp operon 弱化變體", body: "看<strong>核糖體停在哪裡、前導區哪兩段能配對</strong>。卡在區 1（缺 Trp 卡雙 Trp 密碼子，或下一個 Arg 密碼子停滯）→ 2–3 配對 →「<strong>繼續轉錄</strong>」。前導肽未翻譯（如 <strong>trpL29: AUG→AUA</strong>）→ 1–2、3–4 配對 →「<strong>提前終止（弱化）</strong>」。高 Trp 走到天然 UGA（nt 69–71）蓋住區 2 → 3–4 終止。注意例外：控制位點的 Trp 密碼子換成 <strong>Arg(AGG)–終止(UGA)</strong> → 實驗上<strong>完全讀通</strong>（PubMed 2231731），不是弱化。此外 trp repressor 直接綁 DNA operator。", jumps: [["U4", "u4", "u4_5"]] },
+    { id: "r2", restored: true, title: "2. 【★ 補回】細菌 SOS ≠ 真核 Grb2/SOS", body: "細菌 <strong>SOS response</strong>：DNA 損傷活化 <strong>RecA</strong> → 促 <strong>LexA</strong> 自我裂解解除抑制；真核 Ras/MAPK 的 <strong>SOS</strong> 則是 <strong>Ras-GEF</strong>（與 Grb2 搭檔換 GDP→GTP），完全無關！", jumps: [["U5", "u5", "u5_2"], ["U10", "u10", "u10_2"]] },
+    { id: "r3", restored: true, title: "3. 【★ 補回】HSR1 / 7SK / B2 三條 ncRNA", body: "<strong>HSR1（~600 nt）</strong>＋eEF1A 促 HSF1 三聚化（開熱休克轉錄）；<strong>7SK（331 nt）</strong>綁 pTEFb（抑 Pol II 延伸）；<strong>B2（~178 nt）</strong>熱休克時直綁 Pol II（阻轉錄但 PIC 仍在）。", jumps: [["U15", "u15", "u15_5"]] },
+    { id: "r4", restored: true, title: "4. 【★ 補回】bromodomain ＋ LSD / JmjC / 2-HG", body: "<strong>SWI/SNF</strong> C 端含 <strong>bromodomain</strong> 辨識已乙醯化組蛋白尾。去甲基酶：<strong>LSD</strong>（FAD 依賴）；兩類去甲基反應都釋出 HCHO；<strong>JmjC</strong>（αKG/Fe²⁺/O₂ 依賴，被癌代謝物 <strong>2-HG</strong> 強力抑制）。", jumps: [["U8", "u8", "u8_3"], ["U8", "u8", "u8_4"]] },
+    { id: "r5", restored: true, title: "5. 【★ 補回】Hsp70 vs Hsp90・lethe・PKA→CREB", body: "Type I 核受體未活化時綁熱休克蛋白（投影片圖標 <strong>Hsp70</strong>，常見教材寫 <strong>Hsp90</strong>）。<strong>lethe</strong>（lncRNA）搶走 NF-κB 抑轉錄。<strong>PKA（C 次單元入核）</strong>→ 磷酸化 <strong>CREB</strong> → 綁 <strong>CRE</strong> → 招 <strong>CBP/p300</strong>。", jumps: [["U9", "u9", "u9_2"], ["U10", "u10", "u10_3"], ["U10", "u10", "u10_5"]] },
+    { id: "r6", restored: false, title: "6. Gln（Sp1）vs Glu（酸性）", body: "<strong>Sp1</strong> 活化域富含 <strong>Gln（~25%）</strong>，結合 <strong>GC box（GGGCGG）</strong>；<strong>Gal4p</strong> 才是酸性活化域（Glu/Asp 負電）。", jumps: [["U2", "u2", "u2_6"]] },
+    { id: "r7", restored: false, title: "7. Gal4p vs 核受體（鋅指與 LBD）", body: "<strong>Gal4p</strong>：N 端 <strong>6 Cys / 2 Zn²⁺</strong>、17 bp UASᴳ、coiled coil 二聚體。<strong>核受體</strong>：中段 <strong>8 Cys / 2 Zn²⁺</strong>（66–68 aa）；LBD 實際約 <strong>250–305 aa</strong>（非講義混寫之 25–603 aa）。", jumps: [["U9", "u9", "u9_5"], ["U10", "u10", "u10_4"]] },
+    { id: "r8", restored: false, title: "8. HRE 1–5 rule 與 Tamoxifen", body: "<code>AGGTCA</code> 同向重複間隔（DR）：<strong>DR1=RAR/PPAR、DR2/5=RAR、DR3=VDR、DR4=TR</strong>（一般教科書 1–5 rule）。本講義 MB p.52 表格：<strong>甲狀腺素受體（TR）＝AGGTCA N₃ AGGTCA</strong>（考本課以講義為準）。Type I GR 認 <code>GGTACA N₃ TGTTCT</code>。<strong>Tamoxifen</strong> 拮抗雌激素受體（ER）。", jumps: [["U10", "u10", "u10_5"]] },
+    { id: "r9", restored: false, title: "9. TFIID vs Mediator", body: "<strong>TFIID</strong>（13–14 亞基，含 TBP）結合 TATA box；<strong>Mediator</strong>（25–30 多肽）接 Pol II <strong>CTD</strong> 並促 TFIIH 磷酸化。", jumps: [["U9", "u9", "u9_3"], ["U9", "u9", "u9_4"]] },
+    { id: "r10", restored: false, title: "10. HIRA vs SWR1・CAF1 vs NAP1", body: "<strong>HIRA</strong>（不耗 ATP，置 <strong>H3.3</strong>）vs <strong>SWR1</strong>（耗 ATP，INO80 家族，置 <strong>H2AZ</strong>）；伴護蛋白 <strong>CAF1</strong>（H3/H4）vs <strong>NAP1</strong>（H2A/H2B）。", jumps: [["U8", "u8", "u8_3"]] },
+    { id: "r11", restored: false, title: "11. SIRT1–7（非僅限細胞核！）", body: "NAD⁺ 依賴型 HDAC（講義點名 SIRT1/2/6/7，哺乳類共 <strong>SIRT1–7</strong>），去乙醯化標的<strong>不限細胞核組蛋白，亦包含細胞質／非組蛋白</strong>！", jumps: [["U8", "u8", "u8_4"]] },
+    { id: "r12", restored: false, title: "12. GAS5（~630 nt 抑）vs SRA（~700 nt 活）", body: "<strong>GAS5</strong>（成熟 <strong>~630 nt</strong>，1q25，12 exons，非只有 200 nt）模擬 DNA 競爭抑制 GR 並吸附 <strong>miR-21</strong>；<strong>SRA</strong>（~700 nt）當活化型 coactivator。", jumps: [["U10", "u10", "u10_6"]] },
+    { id: "r13", restored: false, title: "13. HCR/HRI → eIF2α vs mTORC1 → 4E-BP", body: "缺鐵/heme → HRI/HCR 磷酸化 <strong>eIF2α</strong> → <strong>sequesters 鎖死 eIF2B</strong>（關 globin）；mTORC1 活化磷酸化 <strong>4E-BP</strong> 鬆開 eIF4E（開轉譯），<strong>Rapamycin</strong> 則反過來關。", jumps: [["U15", "u15", "u15_1"], ["U15", "u15", "u15_2"]] },
+    { id: "r14", restored: false, title: "14. RNAi 完整分工（Drosha/XPO5/Dicer/Ago）", body: "核內 <strong>Drosha</strong>（pri→~70 nt 凸環 pre-miRNA）→ <strong>Exportin-5</strong> 出核 → 胞質 <strong>Dicer</strong>（切出 miRNA/<strong>stRNA</strong> 或完美 Duplex→siRNA）→ <strong>Ago/RISC</strong> → 綁 <strong>3'-UTR</strong>（形成跨基因 <strong>regulons</strong>）。", jumps: [["U15", "u15", "u15_3"], ["U15", "u15", "u15_4"]] },
+    { id: "r15", restored: false, title: "15. lac O₂ 位置・50 倍 vs 1,000 倍・RelA vs Hfq", body: "<code>O₂</code> 位在 <strong>lacZ 基因內部</strong>（非 lacZ/Y 間）。CRP–cAMP 增 <strong>50 倍</strong>；allolactose 增 <strong>1,000 倍</strong>。<strong>RelA</strong>（產 ppGpp 關 rRNA）vs <strong>Hfq</strong>（sRNA 伴護）。", jumps: [["U3", "u3", "u3_1"], ["U6", "u6", "u6_3"], ["U7", "u7", "u7_1"]] },
+    { id: "r16", restored: false, title: "16. 基因重組雙機制（site-specific vs conversion）", body: "<strong>Hin/hix</strong>（Salmonella fljB/<strong>fliC</strong>）與 <strong>Gin/gix</strong>（噬菌體 μ）＝<strong>site-specific</strong>；<strong>HO/RAD52/MAT</strong>（酵母）與 <strong>VSGs</strong>（錐蟲）＝<strong>nonreciprocal gene conversion</strong>。", jumps: [["U7", "u7", "u7_3"], ["U7", "u7", "u7_4"]] },
+    { id: "r17", restored: false, title: "17. Wobble 必背方向", body: "<strong>mRNA codon 第 3 位（3' 端）⇄ tRNA anticodon 第 1 位（5' 端）</strong>。<code>I</code> 配 A/U/C（3 個）；<code>U</code>→A/G；<code>G</code>→C/U；<code>C</code>→G；<code>A</code>→U。", jumps: [["U11", "u11", "u11_3"]] },
+    { id: "r18", restored: false, title: "18. mtDNA 例外・AARS 例外・Sec 原 vs 真", body: "脊椎動物 mtDNA：<code>UGA</code>=Trp、<code>AGA/AGG</code>=Stop、<strong><code>AUA</code>=Met</strong>（22 tRNA）。<strong>PheRS</strong> 屬 Class II 卻接 <strong>2'-OH</strong>；部分古菌/細菌 LysRS 為 Class I。<strong>Sec</strong>：先由 <strong>SerRS</strong> 接 Ser 再轉化；細菌 <strong>SelB</strong> 直綁編碼區 SECIS（+11 nt），真核 <strong>EFSec</strong> 需 <strong>SBP2</strong> 認 3'-UTR SECIS。", jumps: [["U11", "u11", "u11_2"], ["U12", "u12", "u12_3"], ["U12", "u12", "u12_5"]] },
+    { id: "r19", restored: false, title: "19. Ub 接 Lys（非 Arg）vs N-end rule（Arg 最短）", body: "汎素異肽鍵接在目標蛋白的 <strong>Lys（離胺酸）</strong>側鏈上；<strong>Arg（精胺酸）</strong>是 N-end rule 半衰期最短（<strong>~2 分</strong>）的 N 端殘基，別混淆！", jumps: [["U18", "u18", "u18_2"], ["U18", "u18", "u18_4"]] }
+  ];
+
+  /* --------------------------------------------------------------
+   * 3. 5 Stages & 19 Fine-Grained Causal Units
+   *    (All 5 fake causal arrows removed; parallel items use group frames)
+   * -------------------------------------------------------------- */
+  var STAGES = [
+    { id: "A", name: "階段一｜轉錄通則" },
+    { id: "B", name: "階段二｜原核調控現象" },
+    { id: "C", name: "階段三｜真核轉錄與訊號" },
+    { id: "D", name: "階段四｜密碼・轉譯・RNAi・藥毒" },
+    { id: "E", name: "階段五｜摺疊・運送・降解・發育" }
+  ];
+
+  var UNITS = [
+    {
+      id: "u1", num: 1, stage: "A", scope: "both", name: "啟動子親和力與開關分類", src: "Ch28.1 p.1–21",
+      causal: "7 層穩態濃度調控以「轉錄起始」為主；啟動子序列決定基礎速率（管家基因），替代 σ 因子與正負調控因子再進行切換。",
+      jumps: [["lac operon", "u3", "u3_1"], ["真核 PIC", "u9", "u9_3"]],
+      nodes: [
+        { id: "u1_1", x: 24, y: 30, k: "flow", title: "7 個調控層次", brief: "① 轉錄起始為主｜原質偶聯 vs 真時空分離", src: "Ch28.1 p.1–4", pts: ["細菌約 4,000 基因、人類約 20,000 基因，同時僅表現一小部分。七層：① 轉錄起始 ② 轉錄後加工 ③ RNA 穩定度 ④ 轉譯調控 ⑤ 蛋白修飾 ⑥ 蛋白運輸 ⑦ 蛋白降解。", "原核轉錄轉譯皆在細胞質可偶聯；真核核內轉錄加工後出核轉譯。"], trap: "預設開關狀態部分取決於基因組大小，且調控本身耗能。" },
+        { id: "u1_2", x: 248, y: 30, k: "flow", title: "啟動子共識序列", brief: "-35 TTGACA / -10 TATAAT（差 ≥1,000 倍）", src: "Ch28.1 p.6–10", pts: ["非模板股 5'→3'：UP element — <strong>-35（TTGACA）</strong> — N₁₇ — <strong>-10（TATAAT）</strong> — N₅₋₉ — +1 起點。", "趨近共識序列增強活性；無調控蛋白時親和力差可使起始頻率差 <strong>≥1,000 倍</strong>。", "–35/–10 越貼近共識序列，對 RNA 聚合酶全酶（含 σ）親和力越高；–10 在 +1 前的 DNA 上（不抄進 mRNA），突變不影響核糖體結合 mRNA。"], trap: "管家基因（housekeeping）濃度差主因即為<strong>啟動子親和力各異</strong>（M-106-2_86＝C）。" },
+        { id: "u1_3", x: 472, y: 30, k: "activate", title: "σ⁷⁰ → σ³² 熱休克", brief: "specificity factor 導向伴護蛋白", src: "Ch28.1 p.12–15", pts: ["一般用 <strong>σ⁷⁰</strong>；遇熱逆境改換 <strong>σ³²</strong>，導向熱休克啟動子轉錄 chaperones 維持蛋白構形。", "真核的 <strong>TBP</strong> 亦可視為專一性因子；<strong>lncRNA（&gt;200 nt、無 ORF）</strong>參與染色質與轉錄調控。"], trap: "原投影片 Ch28.1 p.15 圖說末行誤印「670」，實為 <strong>σ⁷⁰</strong>。" },
+        { id: "u1_4", x: 24, y: 168, k: "flow", title: "基因三分法", brief: "管家 / 誘導 / 抑制型", src: "Ch28.1 p.8–9", pts: ["• <strong>Constitutive / housekeeping</strong>（cytoskeleton）：天天用。<br>• <strong>Inducible</strong>（DNA 修補酶）：需要再開。<br>• <strong>Repressible</strong>（Trp 生合成）：不用則關。"], trap: "非管家基因除啟動子基礎速率外，另受調控蛋白加減碼。" },
+        { id: "u1_5", x: 248, y: 168, k: "inhibit", title: "負調控兩路徑（a/b）", brief: "repressor 綁 operator 阻 RNAP", src: "Ch28.1 p.16–17", pts: ["• a（誘導）：預設 OFF，小分子訊號促 repressor <strong>脫離 DNA</strong> → ON。<br>• b（抑制）：預設 ON，訊號（corepressor）促 repressor <strong>綁上 operator</strong> → OFF。"], trap: "真核負調控較少見（多在酵母等低等真核），位點可距啟動子較遠。" },
+        { id: "u1_6", x: 472, y: 168, k: "activate", title: "正調控與 enhancer", brief: "距離與方向皆獨立（成環）", src: "Ch28.1 p.18–21", pts: ["• c/d 路徑：訊號使 activator 脫離（OFF）或結合弱啟動子（ON）。<br>• 真核 <strong>enhancer</strong>：<strong>distance-independent, orientation-independent</strong>；需 architectural regulator 成環＋coactivator 招募 Pol II。"], trap: "直接綁 enhancer 的是 <strong>transcription activators</strong>，非 coactivators（M-107-1_85＝A）。" }
+      ],
+      edges: [
+        { f: "u1_1", t: "u1_2", k: "flow" },
+        { f: "u1_2", t: "u1_3", k: "activate", lbl: "熱壓力" },
+        { f: "u1_2", t: "u1_4", k: "flow" },
+        { f: "u1_4", t: "u1_5", k: "inhibit", lbl: "抑制子" },
+        { f: "u1_5", t: "u1_6", k: "activate", lbl: "正負對照" }
+      ]
+    },
+    {
+      id: "u2", num: 2, stage: "A", scope: "both", name: "DNA 專一辨識與蛋白模組", src: "Ch28.1 p.23–47 + MB_28.3 p.39–43",
+      causal: "大溝提供唯一氫鍵編碼（親和力高 10⁴–10⁶ 倍）；模組分為 DBD、二聚體 PPI 與真核活化區（經 domain-swapping 證明獨立）。",
+      jumps: [["GAL 系統", "u9", "u9_5"], ["Hox homeodomain", "u19", "u19_3"]],
+      nodes: [
+        { id: "u2_1", x: 24, y: 30, k: "flow", title: "大溝氫鍵辨識碼", brief: "A-T:ADAM / G-C:AADH（10⁴–10⁶×）", src: "Ch28.1 p.23–27", pts: ["大溝剛好容納 α-helix，四鹼基對辨識碼唯一：<strong>A-T=ADAM、G-C=AADH、T-A=MADA、C-G=HDAA</strong>；小溝無法區分反向對。", "最常形成氫鍵側鏈：<strong>Asn、Gln、Glu、Lys、Arg</strong>（M-103-2_33＝C）。"], trap: "沒有簡單的胺基酸–鹼基一一對應密碼；Gln/Asn 常認 A，Arg 常認 C-G 之 G。" },
+        { id: "u2_2", x: 248, y: 30, k: "flow", title: "HTH（原核代表）", brief: "~20 aa｜2 α-helix + β-turn", src: "Ch28.1 p.29, 36", pts: ["兩段短 α-helix 夾一個 β-turn，<strong>recognition helix</strong> 插入大溝專一結合。", "代表：<strong>Lac repressor</strong>（dimer of dimers 四聚體）。"], trap: "HTH <strong>不同於</strong> bHLH！原核 DNA 結合蛋白考題首選 HTH（M-111-1_91＝D）。" },
+        { id: "u2_3", x: 472, y: 30, k: "activate", title: "Zinc finger（ZF）", brief: "~30 aa｜4 Cys 或 2 Cys/2 His + Zn²⁺", src: "Ch28.1 p.30, 35", pts: ["以 <strong>4 Cys</strong> 或 <strong>2 Cys/2 His</strong> 配位 Zn²⁺，真核 TF 常見。單指結合弱，常多個<strong>串聯（in tandem）</strong>作用，可綁 DNA 或 RNA。"], trap: "<strong>Zn²⁺ 不會與 Leu 形成 leucine zipper</strong>（M-107-1_78＝A 錯誤）。" },
+        { id: "u2_4", x: 24, y: 168, k: "flow", title: "Homeodomain & RBP", brief: "60 aa(HTH 類) / RRM β₁-α₁-β₂-β₃-α₂-β₄", src: "Ch28.1 p.31–33", pts: ["<strong>Homeodomain</strong>（60 aa，由 180 bp <strong>homeobox</strong> 編碼）結構近 HTH，調控體節發育。", "<strong>RRM</strong>（90–100 aa）可同時結合 DNA（活）或 lncRNA（競爭抑）；<strong>注意：同頁的 Pumilio 實際靠 PUF domain 綁 3'-UTR，非典型 RRM（NF-κB 亦非標準 RRM）！</strong>"], trap: "<strong>NLS</strong> 與 <strong>acidic domain</strong> 皆不屬於 DBD（M-103-2_35＝B；D-112-1_80＝B）。" },
+        { id: "u2_5", x: 248, y: 168, k: "feedback", title: "二聚體 PPI：LZ & bHLH", brief: "組合調控（酵母 ~300 TF 管數千基因）", src: "Ch28.1 p.40–45", pts: ["<strong>Leucine zipper</strong>：每 7 殘基一 Leu，疏水面捲 coiled coil（不含 Zn²⁺），例 C/EBP、Jun、Fos、GCN4（旁有 Lys/Arg/Asn 鹼性 DBD）。", "<strong>bHLH</strong>：~50 aa 兩親性螺旋夾可變 loop 成二聚體。同家族混搭形成<strong>組合調控</strong>。"], trap: "LZ 負責二聚體化（M-109-1_86＝C）。" },
+        { id: "u2_6", x: 472, y: 168, k: "activate", title: "真核三大活化區", brief: "酸性/Gln/Pro + domain-swapping", src: "MB_28.3 p.39–43", pts: ["• <strong>Gal4p</strong>：酸性活化區（負電為關鍵）＋ 6 Cys/2 Zn²⁺ DBD。<br>• <strong>Sp1</strong>：<strong>Gln-rich (~25%)</strong>＋ 3 ZF 綁 GC box <code>GGGCGG</code>。<br>• <strong>CTF1</strong>：<strong>Pro-rich (&gt;20%)</strong> 綁 CCAAT site <code>TGGN₆GCCAA</code>。", "<strong>Domain-swapping</strong>（Sp1 DBD+CTF1 活化；LexA DBD+Gal4 活化）證明 DBD 與活化域獨立運作。"], trap: "紅燈：Sp1 是 <strong>Gln</strong>-rich（非 Glu）！" }
+      ],
+      edges: [
+        { f: "u2_1", t: "u2_2", k: "flow" },
+        { f: "u2_1", t: "u2_3", k: "flow" },
+        { f: "u2_1", t: "u2_4", k: "flow" },
+        { f: "u2_2", t: "u2_5", k: "feedback", lbl: "配合二聚" },
+        { f: "u2_5", t: "u2_6", k: "activate", lbl: "獨立模組" }
+      ]
+    },
+    {
+      id: "u3", num: 3, stage: "B", scope: "prok", name: "lac operon 雙重調控", src: "Ch28.2 p.3–20",
+      causal: "乳糖（Allolactose 放煞車 ×1,000）× 葡萄糖（低糖 cAMP–CRP 踩油門 ×50）決定四象限轉錄量。",
+      jumps: [["HTH / Lac repressor", "u2", "u2_2"], ["cAMP / PKA", "u10", "u10_3"]],
+      nodes: [
+        { id: "u3_1", x: 24, y: 30, k: "warn", title: "基因構造與 O₂ 校正", brief: "O₂ 在 lacZ 內部｜polycistronic", src: "Ch28.2 p.3–5", pts: ["<code>P_I–lacI–O₃–CRP–P–O₁–lacZ(內含 O₂)–lacY–lacA</code>。", "單條 <strong>polycistronic mRNA</strong>（M-102-1_36＝C）；多組共享調控因子稱 <strong>regulon</strong>。", "lacZ（β-gal，水解＋異構化 allolactose）、lacY（permease 轉運）、lacA（transacetylase 解毒）。"], trap: "<strong>修正：O₂ 位在 lacZ 基因編碼區內部</strong>（O₁ 下游 ~401 bp），不在 lacZ 與 lacY 之間！" },
+        { id: "u3_2", x: 248, y: 30, k: "inhibit", title: "負調控煞車（lacI）", brief: "四聚體綁 O₁ + O₂/O₃｜allolactose 解離", src: "Ch28.2 p.5–7, 15", pts: ["Lac repressor（四聚體）主綁迴文 <strong>O₁</strong> 並彎 DNA 綁 O₂ 或 O₃ 阻擋 RNAP（仍留極低基礎轉錄）。", "天然誘導子 <strong>allolactose</strong>（可升 β-gal <strong>~1,000 倍</strong>）或不可代謝人工誘導子 <strong>IPTG</strong> 結合後放開煞車。"], trap: "真正的天然誘導子是 <strong>allolactose</strong>，非葡萄糖或半乳糖。" },
+        { id: "u3_3", x: 472, y: 30, k: "activate", title: "正調控油門（CRP–cAMP）", brief: "低葡萄糖 → ↑cAMP → 強 50 倍", src: "Ch28.2 p.8–9, 17–18", pts: ["高糖抑制 adenylyl cyclase → ↓cAMP → CRP 不綁；<strong>低糖</strong> → ↑cAMP → <strong>CRP–cAMP</strong> 綁啟動子旁彎 DNA 接觸 RNAP → 轉錄增 <strong>50 倍</strong>。"], trap: "CRP 不會跟 repressor 競爭 operator，也不阻止 repressor 結合（M-103-1_31、M-104-1_35＝A）。" },
+        { id: "u3_4", x: 24, y: 168, k: "inhibit", title: "乳糖低（任意葡萄糖）", brief: "踩煞車 → 抑制 / 不表現", src: "Ch28.2 p.10, 13", pts: ["即使低糖、cAMP 高、CRP–cAMP 已綁（踩油門），只要<strong>無乳糖</strong>，repressor 壓著 O₁ → <strong>不轉錄</strong>。"], trap: "煞車優先權高於油門。" },
+        { id: "u3_5", x: 248, y: 168, k: "flow", title: "乳糖高 ＋ 葡萄糖高", brief: "放煞車不踩油門 → 極低轉錄", src: "Ch28.2 p.11, 13", pts: ["allolactose 移除 repressor，但高糖使 cAMP 低、無 CRP 協助開雙股 → <strong>極低度基礎轉錄</strong>。"], trap: "這就是代謝產物抑制（catabolite repression）。" },
+        { id: "u3_6", x: 472, y: 168, k: "activate", title: "乳糖高 ＋ 葡萄糖低", brief: "放煞車＋踩油門 → 強轉錄", src: "Ch28.2 p.11–13", pts: ["唯一能達到 <strong>lac operon 最大表現</strong>的條件。"], trap: "operon 主要見於細菌，非「只在真核發現」（M-105-2_35＝A 錯誤）。" }
+      ],
+      edges: [
+        { f: "u3_1", t: "u3_2", k: "inhibit", lbl: "O₁/O₂/O₃" },
+        { f: "u3_1", t: "u3_3", k: "activate", lbl: "低糖 50×" },
+        { f: "u3_2", t: "u3_4", k: "inhibit", lbl: "缺乳糖" },
+        { f: "u3_2", t: "u3_5", k: "flow", lbl: "高乳高糖" },
+        { f: "u3_3", t: "u3_6", k: "activate", lbl: "高乳低糖" }
+      ]
+    },
+    {
+      id: "u4", num: 4, stage: "B", scope: "prok", name: "trp operon 與 Attenuation", src: "Ch28.2 p.22–27",
+      causal: "粗調靠高 Trp 當 corepressor 綁 DNA operator；微調看「核糖體停在哪、哪兩段配對」。",
+      jumps: [["Expressome", "u14", "u14_6"], ["Riboswitch", "u7", "u7_2"]],
+      nodes: [
+        { id: "u4_1", x: 24, y: 30, k: "inhibit", title: "粗調：trpE–A 抑制", brief: "高 Trp 當 corepressor 綁 DNA operator", src: "Ch28.2 p.22–23", pts: ["5 結構基因 <strong>trpE–A</strong>。高 Trp 結合無活性 repressor → <strong>綁 DNA operator</strong>（控制起始，粗調）。"], trap: "紅燈：corepressor 綁的是「DNA operator」，非 mRNA leader！" },
+        { id: "u4_2", x: 248, y: 30, k: "flow", title: "微調：14 aa 前導肽", brief: "含 2 連續 Trp codon；區 1–4", src: "Ch28.2 p.24", pts: ["trpE 上游 mRNA 編碼 <strong>14 aa 前導肽</strong>（2 個連續 Trp codon），偶聯轉錄與轉譯偵測胺基酸（M-108-1_85＝C）。"], trap: "前導肽不直接作用 RNA 聚合酶。" },
+        { id: "u4_3", x: 24, y: 168, k: "activate", title: "卡在區 1 → 2–3 讀通", brief: "停滯蓋區 1 → antiterminator", src: "Ch28.2 p.24", pts: ["只有核糖體<strong>停滯卡在區 1 不掉</strong>（缺 Trp 卡雙 Trp 密碼子，或後方缺 Arg 造成停滯），蓋住區 1 → <strong>2–3 配對</strong> → <strong>繼續轉錄 trpE–A</strong>。"], trap: "Trp 低時「不會」弱化終止。" },
+        { id: "u4_4", x: 248, y: 168, k: "inhibit", title: "足 Trp → 3–4 終止", brief: "快通過蓋區 2 → attenuator", src: "Ch28.2 p.24", pts: ["足 Trp → 正常通過走到天然 <strong>UGA（nt 69–71）</strong>擋住區 2 → <strong>3–4 髮夾＋poly-U</strong> → <strong>提前終止轉錄（~140 nt）</strong>。"], trap: "Attenuation 是微調，非唯一機制（M-112-2_86＝B）。" },
+        { id: "u4_5", x: 472, y: 99, k: "warn", title: "★ 變體：trpL29 vs Arg-Stop", brief: "trpL29→弱化｜Arg-Stop→讀通", src: "Ch28.2 p.24＋文獻（講義未列變體）", pts: ["• <strong>trpL29: AUG→AUA</strong>（前導肽未翻譯）→ <strong>1–2 配對</strong> → <strong>3–4 終止髮夾形成</strong> → <strong>提前終止（弱化）</strong>。<br>• 控制位點的 Trp 密碼子換成 <strong>Arg(AGG)–終止(UGA)</strong> → 實驗上<strong>完全讀通</strong>（PubMed 2231731），不是弱化。"], trap: "兩種突變結果相反，勿一起背成「脫落＝弱化」。" }
+      ],
+      edges: [
+        { f: "u4_1", t: "u4_2", k: "flow" },
+        { f: "u4_2", t: "u4_3", k: "activate", lbl: "卡在區 1" },
+        { f: "u4_2", t: "u4_4", k: "inhibit", lbl: "足 Trp" },
+        { f: "u4_2", t: "u4_5", k: "warn", lbl: "變體推論" }
+      ]
+    },
+    {
+      id: "u5", num: 5, stage: "B", scope: "prok", name: "SOS 救命反應", src: "Ch28.2 p.28–31",
+      causal: "大量 DNA 損傷 → RecA 結合 ssDNA 活化 → 誘導 LexA 自我裂解 → 修補基因同步開啟並延遲分裂。",
+      jumps: [["細菌 SOS ≠ Grb2/SOS", "u10", "u10_2"]],
+      nodes: [
+        { id: "u5_1", x: 24, y: 60, k: "inhibit", title: "平時：LexA 壓制", brief: "抑制多個分散的 SOS 修補基因", src: "Ch28.2 p.28", pts: ["<strong>LexA repressor</strong> 結合於分散各處之 DNA 修補酶、integrases、transposons 與接合相關基因啟動子 → 預設 OFF。"], trap: "與 lac operon 不同，SOS 為多個分散基因共用單一抑制子。" },
+        { id: "u5_2", x: 248, y: 60, k: "warn", title: "損傷 → RecA 活化", brief: "DNA Pol III 受阻，RecA 綁 ssDNA", src: "Ch28.2 p.28–30", pts: ["大量 DNA 損傷使複製停擺，露出單股 DNA → <strong>RecA inducer</strong> 結合受損區域而活化 → 結合 LexA。"], trap: "紅燈：勿與真核 Ras/MAPK 的 <strong>Grb2/SOS</strong>（Ras-GEF）混淆！" },
+        { id: "u5_3", x: 472, y: 60, k: "activate", title: "LexA 自我裂解 → 開啟", brief: "autocatalytic self-cleavage｜延遲分裂", src: "Ch28.2 p.28–31", pts: ["RecA 促發 LexA <strong>自體催化自我裂解</strong>（被分解的是 <strong>LexA</strong>，非 RecA！M-107-1_83＝B）→ 解除抑制同步修復，並抑制細胞分裂形成 filamentation。", "執行 LexA 水解的 functional complex＝LexA–RecA–ssDNA（RecA 為 coprotease）。"], trap: "RecA 不會跟 LexA 競爭 operator（M-104-2_37＝D、M-106-2_84＝C）。" }
+      ],
+      edges: [
+        { f: "u5_1", t: "u5_2", k: "flow", lbl: "大量損傷" },
+        { f: "u5_2", t: "u5_3", k: "activate", lbl: "促裂解" }
+      ]
+    },
+    {
+      id: "u6", num: 6, stage: "B", scope: "prok", name: "核糖體生合成協調與嚴苛反應", src: "Ch28.2 p.33–35",
+      causal: "缺胺基酸觸發 RelA→ppGpp 關閉 rRNA 轉錄；游離 rRNA 不足時，過量的 r-protein 抑制子回頭綁定自身 mRNA 停止轉譯。",
+      jumps: [["核糖體組成", "u14", "u14_1"], ["5 組 operon 表", "u6", "u6_2"]],
+      nodes: [
+        { id: "u6_1", x: 24, y: 30, k: "flow", title: "增加核糖體數量", brief: "r-protein 分散 ≥20 operons", src: "Ch28.2 p.33", pts: ["蛋白需求升高時細菌是<strong>增加核糖體數量</strong>（非單一核糖體速度）。部分 r-protein operon 另編碼 DNA primase、RNAP 次單元、EF-G/EF-Tu。"], trap: "調控主發生在<strong>轉譯層次</strong>（對齊 rRNA 供給）。" },
+        { id: "u6_2", x: 248, y: 30, k: "feedback", title: "轉譯回饋（5 組代表）", brief: "對 rRNA 親和力 ＞ 自身 mRNA", src: "Ch28.2 p.34", pts: ["• <code>β operon</code>：<strong>L10</strong><br>• <code>str operon</code>：<strong>S7</strong><br>• <code>α operon</code>：<strong>S4</strong><br>• <code>S10 operon</code>：<strong>L4</strong><br>• <code>spc operon</code>：<strong>S8</strong>", "過量時游離抑制子綁定自身 mRNA 起點（通常第 1 基因）阻斷整組轉譯。"], trap: "詳表見「③ 跨章速記總表」。" },
+        { id: "u6_3", x: 472, y: 30, k: "inhibit", title: "嚴苛反應（RelA/ppGpp）", brief: "缺 AA → 空 tRNA 入 A site → 關 rRNA", src: "Ch28.2 p.35", pts: ["缺胺基酸 → 未帶電 tRNA 卡 <strong>A site</strong> → <strong>RelA</strong> 催化 <code>GTP + ATP → (p)ppGpp + AMP</code> → ppGpp 綁 <strong>RNA 聚合酶</strong> → 降 rRNA 合成。", "ppGpp 是細菌第二信使（alarmone）；RelA 用 ATP＋GTP 先產 pppGpp，再轉成 ppGpp（非直接產 ppGpp）。"], trap: "別把 <strong>RelA</strong>（產 ppGpp）跟 <strong>Hfq</strong>（sRNA 伴護蛋白）混了！" }
+      ],
+      edges: [
+        { f: "u6_1", t: "u6_2", k: "feedback", lbl: "過量回饋" },
+        { f: "u6_3", t: "u6_2", k: "inhibit", lbl: "↓rRNA 間接關閉" }
+      ]
+    },
+    {
+      id: "u7", num: 7, stage: "B", scope: "prok", name: "細菌 RNA 開關與重組調控", src: "Ch28.2 p.36–41",
+      causal: "三條平行軌道（無上下游因果）：trans sRNA 開啟 SD、cis riboswitch 感測配體、DNA 反轉／轉換逃避免疫。",
+      jumps: [["SD 序列", "u13", "u13_2"], ["RelA", "u6", "u6_3"]],
+      groups: [
+        { lbl: "軌道 A｜trans 調控", nodes: ["u7_1"] },
+        { lbl: "軌道 B｜cis 調控", nodes: ["u7_2"] },
+        { lbl: "軌道 C｜兩類基因重組（平行並列）", nodes: ["u7_3", "u7_4"] }
+      ],
+      nodes: [
+        { id: "u7_1", x: 24, y: 34, k: "feedback", title: "trans sRNA (rpoS)", brief: "DsrA / RprA ＋ Hfq 開 SD 莖環", src: "Ch28.2 p.36", pts: ["<code>rpoS</code>（σˢ）mRNA 平時 SD 被莖環鎖住；逆境時 <strong>DsrA/RprA + Hfq</strong> 配對打開莖環暴露 SD，<strong>促進轉譯</strong>。", "OxyS 是 sRNA，調控 rpoS。"], trap: "Hfq 為 sRNA 伴護蛋白（對比 RelA）。" },
+        { id: "u7_2", x: 292, y: 34, k: "feedback", title: "cis Riboswitch", brief: "aptamer 綁 TPP/AdoMet/B12", src: "Ch28.2 p.37–38", pts: ["配體改變自身構形：① 穩 poly(U) 終止轉錄 ② 擋 RBS 抑轉譯 ③ 真菌植物內含子調剪接。僅細菌獨有者為抗生素靶點。", "Riboswitch 多位於 5'-UTR，每個專一結合特定代謝物（不是 assortment）。"], trap: "Riboswitch＝cis；sRNA＝trans。" },
+        { id: "u7_3", x: 24, y: 186, k: "warn", title: "Site-specific 重組", brief: "Hin/hix (fliC) & Gin/gix", src: "Ch28.2 p.39–40", pts: ["<strong>Salmonella 相變</strong>：Hin/hix 翻轉切換 FljB（含抑 fliC 的 FljA）與 <strong>FliC</strong>（<strong>非 fljC</strong>）。<br><strong>噬菌體 μ</strong>：Gin/gix 切換尾纖維基因。", "FljA 在舊版題庫被歸為非轉譯調控（相變異屬 DNA 重組層級）。"], trap: "勘誤：Ch28.2 p.40 左欄誤印 fljC，實為 fliC。" },
+        { id: "u7_4", x: 292, y: 186, k: "warn", title: "Gene conversion", brief: "HO/RAD52/MAT & VSGs", src: "Ch28.2 p.40", pts: ["<strong>Nonreciprocal gene conversion</strong>：酵母 HO/RAD52 切交配型 a/α；錐蟲切換逾 100 種表面醣蛋白 VSGs。"], trap: "勿與 Hin/Gin 的 site-specific 搞混。" }
+      ],
+      edges: []
+    },
+    {
+      id: "u8", num: 8, stage: "C", scope: "euk", name: "真核染色質重塑與組蛋白密碼", src: "MB_28.3 p.5–17",
+      causal: "真核預設 OFF（染色質遮蔽）；H3K4/36me 招 HAT，乙醯化招 SWI/SNF bromodomain；HDAC/SIRT1–7 與去甲基酶（2-HG 抑 JmjC）反制。",
+      jumps: [["SAGA", "u9", "u9_5"], ["H3K9me3 障礙", "u19", "u19_4"]],
+      nodes: [
+        { id: "u8_1", x: 24, y: 30, k: "flow", title: "HC (10%) vs EC (90%)", brief: "異染色質關 / 真染色質開", src: "MB_28.3 p.5–6, 16", pts: ["真核 5 大差異：預設 OFF、正調控主導、lncRNA 多、大複合體、時空分離。<strong>H3K9me</strong> 標異染色質。"], trap: "H3K9me＝抑；H3K4/K36me＝活。" },
+        { id: "u8_2", x: 248, y: 30, k: "activate", title: "HATs type B / type A", brief: "SAGA / PCAF / NuA4", src: "MB_28.3 p.8, 13", pts: ["H3K4/K36me 招募 <strong>type A HAT</strong> 乙醯化 Lys 中和正電鬆開 DNA（酵母 SAGA/人類 PCAF 乙醯 H3/H2B；NuA4 之 Esa1 乙醯 H4/H2A/H2AZ）。type B 在胞質<strong>修飾</strong>新組蛋白。"], trap: "乙醯化尾部為 bromodomain 停泊處。" },
+        { id: "u8_3", x: 472, y: 30, k: "activate", title: "四大家族重塑與伴護", brief: "SWI/SNF (bromodomain)・HIRA vs SWR1", src: "MB_28.3 p.8–10", pts: ["耗 ATP：<strong>SWI/SNF</strong>（C 端含 <strong>bromodomain</strong> 認乙醯尾，彈核小體活轉錄）、<strong>ISWI</strong>（調間距多靜默）、<strong>CHD</strong>、<strong>INO80/SWR1</strong>（置 <strong>H2AZ</strong>）。", "不耗 ATP 伴護：<strong>HIRA</strong>（置 <strong>H3.3</strong>）、<strong>CAF1</strong>（H3/H4）、<strong>NAP1</strong>（H2A/H2B）。"], trap: "紅燈：<strong>HIRA 不耗 ATP（H3.3） vs SWR1 耗 ATP（H2AZ）</strong>！" },
+        { id: "u8_4", x: 248, y: 168, k: "inhibit", title: "HDAC/SIRT1–7・LSD・JmjC", brief: "SIRT 亦作用胞質｜2-HG 抑 JmjC", src: "MB_28.3 p.14–17", pts: ["• <strong>HDACs</strong>（調節基因轉錄，p.17 題＝A）：含 NAD⁺ 依賴 <strong>SIRT1–7</strong>（講義點名 1/2/6/7；<strong>標的含細胞質／非組蛋白</strong>！）。<br>• 兩者都釋出 HCHO：<strong>LSD</strong>（FAD 依賴）vs <strong>JmjC</strong>（αKG/Fe²⁺/O₂ 依賴；癌突變 IDH 產 <strong>2-HG</strong> 強抑 JmjC）。", "2-HG 抑制 α-KG 依賴性羥化酶（如 JmjC 去甲基酶、膠原 prolyl hydroxylase），進而影響膠原蛋白合成。"], trap: "紅燈：SIRT <strong>非「僅限細胞核」</strong>！" }
+      ],
+      edges: [
+        { f: "u8_1", t: "u8_2", k: "flow", lbl: "H3K4/36me" },
+        { f: "u8_2", t: "u8_3", k: "activate", lbl: "乙醯化" },
+        { f: "u8_4", t: "u8_2", k: "inhibit", lbl: "去乙醯/去甲基" }
+      ]
+    },
+    {
+      id: "u9", num: 9, stage: "C", scope: "euk", name: "真核 PIC 組裝與酵母 GAL 系統", src: "MB_28.3 p.19–38",
+      causal: "Activator 結合 enhancer/UAS → HMG 成環 → 招 SAGA/SWI-SNF 與 Mediator（接 Pol II CTD）→ 組裝 TFIID/GTFs/Pol II；GAL 系統為經典範例。",
+      jumps: [["增強子通則", "u1", "u1_6"], ["Gal4p 構造", "u2", "u2_6"], ["HSR1/7SK", "u15", "u15_5"]],
+      nodes: [
+        { id: "u9_1", x: 24, y: 30, k: "flow", title: "為何真核偏重正調控？", brief: "組合調控（平均 6 位點）省資源", src: "MB_28.3 p.19–22", pts: ["基因組大易隨機誤開 → 多位點組合調控（平均 6 個位點，TF 占 5%–10% 編碼基因）；且不必持續合成所有抑癌/關閉基因的抑制子（少數負調控改用省成本的 lncRNA）。"], trap: "預設皆為 OFF（需要才做）。" },
+        { id: "u9_2", x: 248, y: 30, k: "activate", title: "Activator・HMG・lethe", brief: "enhancer/UAS + HMG 彎曲成環", src: "MB_28.3 p.24–28", pts: ["高等真核綁遠距 <strong>enhancer</strong>，酵母綁上游 <strong>UAS</strong>；<strong>HMG 蛋白</strong>（low specificity）負責成環。", "<strong>NF-κB</strong> 結合 DNA 活發炎基因，或被 <strong>lncRNA lethe</strong> 搶走而降低轉錄。"], trap: "紅燈：<strong>lethe</strong>＝抑制 NF-κB！" },
+        { id: "u9_3", x: 472, y: 30, k: "activate", title: "Mediator（25–30 多肽）", brief: "接 Pol II CTD・促 TFIIH 磷酸化", src: "MB_28.3 p.29", pts: ["關鍵輔活化子，橋接 activator 與 <strong>Pol II 最大次單元 CTD</strong>，刺激 TFIIH 磷酸化 CTD 並招募 TFIIE/TFIIH。"], trap: "勿與 <strong>TFIID（13–14 亞基）</strong>混淆！" },
+        { id: "u9_4", x: 24, y: 168, k: "flow", title: "PIC 組裝順序", brief: "TBP/TFIID→A→B→F/Pol II→E→H", src: "MB_28.3 p.30–32", pts: ["<strong>TFIID（13–14 亞基，含 TBP）</strong>先綁啟動子 → <strong>TFIIA → TFIIB → TFIIF–Pol II → TFIIE → TFIIH</strong>（某些基因組裝需數天）。"], trap: "p.31 圖示文字將 TFIIB/TFIID 重覆標示，整體概念以 TBP/TFIID 起始為準。" },
+        { id: "u9_5", x: 248, y: 168, k: "activate", title: "酵母 GAL 系統（無 operon）", brief: "Gal3p+半乳糖解 Gal80p → 釋 Gal4p", src: "MB_28.3 p.36–38", pts: ["無半乳糖：Gal80p 壓制 Gal4p（綁 UASᴳ）。有半乳糖：<strong>Gal3p+半乳糖</strong>解抑制（後期由 <strong>Gal1p</strong> 維持），Gal4p 首招 <strong>SAGA</strong> → SWI/SNF → Mediator → TFIID → Pol II。"], trap: "<strong>有葡萄糖</strong>直接覆蓋關閉（catabolite repression）！" }
+      ],
+      edges: [
+        { f: "u9_1", t: "u9_2", k: "flow" },
+        { f: "u9_2", t: "u9_3", k: "activate", lbl: "HMG 成環" },
+        { f: "u9_3", t: "u9_4", k: "activate", lbl: "接 CTD" },
+        { f: "u9_5", t: "u9_3", k: "activate", lbl: "SAGA→Mediator" }
+      ]
+    },
+    {
+      id: "u10", num: 10, stage: "C", scope: "euk", name: "細胞訊息傳遞進核與核受體", src: "MB_28.3 p.46–62",
+      causal: "四條獨立平行路徑：膜受體 A/B/C 與核受體 D 之間無上下游因果關係（已移除假因果箭頭）。",
+      jumps: [["細菌 SOS ≠ Grb2/SOS", "u5", "u5_2"], ["Hsp70", "u16", "u16_1"], ["miR-21", "u15", "u15_4"]],
+      groups: [
+        { lbl: "膜受體 3 條獨立平行路徑（無上下游因果）", nodes: ["u10_1", "u10_2", "u10_3"] },
+        { lbl: "路徑 D｜脂溶性核受體（獨立平行）", nodes: ["u10_4", "u10_5", "u10_6"] }
+      ],
+      nodes: [
+        { id: "u10_1", x: 24, y: 34, k: "flow", title: "路徑 A｜JAK–STAT", brief: "SH2 二聚化入核", src: "MB_28.3 p.46", pts: ["Cytokine 綁膜受體 → JAK 磷酸化 STAT → 藉 <strong>SH2 domain</strong> 二聚化入核啟動基因。"], trap: "胜肽激素太大，不直接穿膜。" },
+        { id: "u10_2", x: 248, y: 34, k: "warn", title: "路徑 B｜Ras–MAPK", brief: "SOS＝Ras-GEF（非細菌 SOS！）", src: "MB_28.3 p.46", pts: ["RTK 自體磷酸化 → <strong>Grb2/SOS</strong> → <strong>Ras-GTP</strong> → MAPKKK→MAPKK→MAPK 磷酸化 TF 入核。"], trap: "紅燈：此 SOS 為 Ras-GEF，與細菌 DNA 損傷無關！" },
+        { id: "u10_3", x: 472, y: 34, k: "activate", title: "路徑 C｜PKA–CREB", brief: "GPCR→AC→cAMP→C 次單元入核", src: "MB_28.3 p.62", pts: ["GₛPCR → AC → ↑cAMP 綁 R 釋出 <strong>PKA C 次單元</strong> → 入核磷酸化 <strong>CREB</strong> → 綁 <strong>CRE</strong> → 招 <strong>CBP/p300</strong> 開轉錄。"], trap: "進核的是 C 次單元，非全酶。" },
+        { id: "u10_4", x: 24, y: 186, k: "warn", title: "核受體結構與 LBD 校正", brief: "LBD 實際 ~250–305 aa", src: "MB_28.3 p.53–54", pts: ["中段 DBD：66–68 aa、8 Cys/2 Zn²⁺。<br><strong>LBD 約 250–305 aa</strong>（人類 <strong>VDR 123–427 ≈ 305 aa</strong>；<strong>MR N 端 1–602、DBD 603–669、LBD 729/734–984 ≈ 250–256 aa</strong>）。"], trap: "勘誤：講義 25–603 aa 係誤將 N 端 A/B 域長度混寫進 LBD。考題若照投影片，可能出現「VDR 25 aa」。" },
+        { id: "u10_5", x: 248, y: 186, k: "activate", title: "Type I / II & HRE 1–5", brief: "Hsp70/90、Tamoxifen、DR1–5", src: "MB_28.3 p.50–52", pts: ["<strong>Type I</strong>（ER/PR/AR/GR）：平時胞質綁 Hsp（圖標 Hsp70 / 教材 Hsp90），<strong>Tamoxifen 拮抗 ER</strong>。<br><strong>Type II</strong>（TR/RXR/RAR/VDR）：平時核內綁 corepressor；<strong>HRE 1–5 rule</strong>：DR1=RAR/<strong>PPAR</strong>、DR2/5=RAR、DR3=VDR、DR4=TR（一般教科書）。<br>本講義 MB p.52 表格：<strong>甲狀腺素受體（TR）＝AGGTCA N₃ AGGTCA</strong>（考本課以講義為準）。"], trap: "M-106-2_90：講義考古題勾 A；尚未對考選部原卷（黃色隔離）。" },
+        { id: "u10_6", x: 472, y: 186, k: "feedback", title: "GAS5 vs SRA", brief: "GAS5 ~630 nt 抑 / SRA ~700 nt 活", src: "MB_28.3 p.61", pts: ["<strong>GAS5（~630 nt，1q25，12 exons）</strong>模擬 DNA 競爭抑制 GR（AR/PR/MR）並吸附 <strong>miR-21</strong>。<br><strong>SRA（~700 nt）</strong>為活化型 coactivator。"], trap: "別誤背 GAS5 只有 200 nt。" }
+      ],
+      edges: [
+        { f: "u10_4", t: "u10_5", k: "activate" },
+        { f: "u10_6", t: "u10_5", k: "inhibit", lbl: "GAS5 競爭" }
+      ]
+    },
+    {
+      id: "u11", num: 11, stage: "D", scope: "both", name: "🔥高頻｜遺傳密碼、擺動假說與例外", src: "27.1 全份",
+      causal: "三條平行軌道（無上下游因果）：(A) 密碼特性與 Wobble、(B) RSV 框移、(C) RNA editing。",
+      jumps: [["tRNA", "u12", "u12_1"], ["Sec/Pyl", "u12", "u12_5"]],
+      groups: [
+        { lbl: "軌道 A｜遺傳密碼特性、mtDNA 例外與 Wobble", nodes: ["u11_1", "u11_2", "u11_3"] },
+        { lbl: "軌道 B｜轉譯框移（平行）", nodes: ["u11_4"] },
+        { lbl: "軌道 C｜RNA editing（平行）", nodes: ["u11_5"] }
+      ],
+      nodes: [
+        { id: "u11_1", x: 24, y: 34, k: "flow", title: "5 特性・退化性・ORF", brief: "61 密碼子編 20 胺基酸＋3 Stop", src: "27.1 p.8–22", pts: ["通用、不重疊、無標點、退化性、無歧義；ORF ≥50 codons。<strong>Arg/Leu/Ser 各 6 碼</strong>；Met(AUG)/Trp(UGG) 各 1 碼；<strong>Codon bias</strong> 高頻碼對應高量 tRNA。"], trap: "UGG 是 Trp，非終止碼（M-96-1_40＝D）。" },
+        { id: "u11_2", x: 248, y: 34, k: "warn", title: "脊椎動物 mtDNA 例外", brief: "UGA=Trp / AGA,AGG=Stop / AUA=Met", src: "27.1 p.11 + 補充", pts: ["<strong>UGA＝Trp、AGA/AGG＝Stop、AUA＝Met</strong>（原投影片漏印），自帶 <strong>22 tRNA</strong>（胞質最少需 32）。"], trap: "保守取代勘誤：p.35 誤寫 AUU=Leu，實為 <strong>Ile</strong>！" },
+        { id: "u11_3", x: 472, y: 34, k: "activate", title: "Wobble 擺動配對", brief: "codon 第 3 位(3') ⇄ anticodon 第 1 位(5')", src: "27.1 p.23–34", pts: ["反平行氫鍵（M-107-1_86＝A）：<strong>I→A/U/C</strong>（3 個）、U→A/G、G→C/U、C→G、A→U；平衡準確度與解離速度。"], trap: "5'-ICG 配 5'-CGA（M-113-1_85＝A）。" },
+        { id: "u11_4", x: 74, y: 186, k: "feedback", title: "RSV gag-pol −1 框移", brief: "約 5%（1:20）跳過 UAG", src: "27.1 p.36–40", pts: ["Rous sarcoma virus 於重疊區 −1 框移產 Gag-Pol（切出反轉錄酶）。插 1 nt 最傷（frameshift）。"], trap: "M-102-1_33＝A（插入 1 nt）。" },
+        { id: "u11_5", x: 410, y: 186, k: "feedback", title: "RNA editing 三路線", brief: "gRNA 插 4U / ADAR A→I / APOBEC1 C→U", src: "27.1 p.38–43", pts: ["① gRNA（插 4 U）；② <strong>ADAR</strong>（dsRNA Alu ~10%，A→I 讀 G）；③ <strong>APOBEC1</strong>（apoB CAA→UAA：<strong>肝 B-100 vs 腸 B-48</strong>）。", "A→I（hypoxanthine）與 C→U 皆為脫胺（deamination）；無 G 脫胺此路線。"], trap: "肝臟無 APOBEC1。" }
+      ],
+      edges: [
+        { f: "u11_1", t: "u11_2", k: "warn", lbl: "例外" },
+        { f: "u11_1", t: "u11_3", k: "activate" }
+      ]
+    },
+    {
+      id: "u12", num: 12, stage: "D", scope: "both", name: "🔥高頻｜Stage 1：tRNA 與胺基酸活化校對", src: "27.2 p.17–43",
+      causal: "tRNA 3'-CCA 經 AARS（耗 2 高能鍵）進行酯化；三道校對確保第二遺傳密碼精準度（因核糖體不檢查胺基酸）。",
+      jumps: [["Wobble", "u11", "u11_3"], ["能量帳 4 鍵", "u14", "u14_5"]],
+      nodes: [
+        { id: "u12_1", x: 24, y: 30, k: "flow", title: "tRNA 構造（73–93 nt）", brief: "3'-CCA-OH・TψC / D arm", src: "27.2 p.17–20", pts: ["2D 三葉草 / 3D 扭曲 L 型。<strong>Amino acid arm 固定 3'-CCA-3' OH</strong>（M-109-1_83＝A）；Anticodon loop 固定 7 nt；D arm（D）；TψC arm（含 T 與 ψ；ψ 的鹼基與核糖以 C–C 鍵相連；TψC arm 與大次單元 rRNA 作用）。"], trap: "胺基酸接 3' 端，非 5' 端。" },
+        { id: "u12_2", x: 248, y: 30, k: "flow", title: "AARS 兩步活化（耗 2 鍵）", brief: "ATP + Mg²⁺ → AMP + PPi（酯鍵 -29）", src: "27.2 p.23–32", pts: ["<code>AA + tRNA + ATP →(Mg²⁺) aa-tRNA + AMP + PPi</code>；Step 1 成 5'-aminoacyl-AMP；PPi 被水解驅動不可逆（共耗 2 高能鍵）。", "AARS 活化形成高能 ester bond（胺基醯-tRNA）。"], trap: "需 <strong>ATP＋Mg²⁺</strong>（非 GTP、非 Mn²⁺；M-102-2_37＝D）。" },
+        { id: "u12_3", x: 472, y: 30, k: "warn", title: "Class I vs II 與兩例外", brief: "2'-OH(轉酯) vs 3'-OH｜PheRS・LysRS", src: "27.2 p.24–26, 39 + 補充", pts: ["結合於 tRNA 相反兩側：<strong>Class I（10 種）</strong>先接 <strong>2'-OH</strong> 再轉酯移 3'-OH；<strong>Class II（10 種）</strong>直上 <strong>3'-OH</strong>。", "<strong>例外：PheRS</strong> 結構屬 Class II 卻接 <strong>2'-OH</strong>；部分古菌/細菌 <strong>LysRS</strong> 屬 Class I。"], trap: "詳見「③ 表 ⑥」。" },
+        { id: "u12_4", x: 24, y: 168, k: "activate", title: "三道校對 & 第二遺傳密碼", brief: "Ile vs Val（200× → 1/3,000）", src: "27.2 p.33–40", pts: ["Val-AMP 較小塞入水解校對位被切除，總錯誤率約 <strong>1/10⁴</strong>（Cys-RS 幾乎無校對）。AlaRS 只認單一 <strong>G3:U70</strong>（第二遺傳密碼）。"], trap: "核糖體不檢查 tRNA 上掛的胺基酸對不對！" },
+        { id: "u12_5", x: 248, y: 168, k: "warn", title: "Sec (UGA) 原核 vs 真核", brief: "SerRS 裝載｜SelB vs EFSec+SBP2", src: "27.2 p.42–43 + 補充", pts: ["<strong>Selenocysteine（UGA）</strong>：無專屬 AARS，先由 <strong>SerRS</strong> 把 Ser 接上 tRNA^[Ser]Sec 再轉化成 Sec。<br>• <strong>細菌</strong>：<strong>SelB</strong> 直綁編碼區 SECIS（UGA 下游 ~11 nt）。<br>• <strong>真核</strong>：<strong>EFSec</strong> 無法獨綁，須靠 <strong>SBP2</strong> 辨識 <strong>3'-UTR 的 SECIS</strong> 再招募。"], trap: "區分 <strong>Pyrrolysine（UAG）</strong>：具專屬 PylRS！" }
+      ],
+      edges: [
+        { f: "u12_1", t: "u12_2", k: "flow" },
+        { f: "u12_2", t: "u12_3", k: "flow", lbl: "Step 2" },
+        { f: "u12_2", t: "u12_4", k: "activate", lbl: "濾網校對" },
+        { f: "u12_1", t: "u12_5", k: "warn", lbl: "第 21/22 AA" }
+      ]
+    },
+    {
+      id: "u13", num: 13, stage: "D", scope: "both", name: "🔥高頻｜Stage 2：轉譯起始（原 vs 真）", src: "27.2 p.45–68",
+      causal: "原核靠 SD–16S rRNA 定位並由 IF2 帶 fMet 直進 P site（70S）；真核靠 eIF4F（不含 4B）＋ PABP 閉環掃描，Met 入 40S 再合 60S（80S）。",
+      jumps: [["rpoS 暴露 SD", "u7", "u7_1"], ["4E-BP 開關", "u15", "u15_2"]],
+      nodes: [
+        { id: "u13_1", x: 24, y: 30, k: "flow", title: "起始方向與 fMet vs Met", brief: "N→C｜細菌/胞器 fMet；真胞質 Met", src: "27.2 p.45–49", pts: ["細菌以 transformylase（自 N¹⁰-formylTHF）甲醯化 Met-tRNAᶠᴹᵉᵗ → 僅准直進 <strong>P site</strong>（M-112-2_83＝C）。", "真核<strong>粒線體／葉綠體仍用 fMet</strong>（內共生證據）。"], trap: "內部 AUG 用 tRNAᴹᵉᵗ（先入 A site）。" },
+        { id: "u13_2", x: 248, y: 30, k: "flow", title: "原核 3 步組裝（70S）", brief: "IF1(堵A)/IF3(擋50S)/SD-16S/IF2-GTP", src: "27.2 p.50–59", pts: ["① 30S+<strong>IF1</strong>（堵 A）+<strong>IF3</strong>（擋 50S）+mRNA（<strong>SD 序列配 16S rRNA 3' 端</strong>，M-106-2_85＝C）。<br>② <strong>IF2-GTP</strong> 帶 <strong>fMet-tRNAᶠᴹᵉᵗ</strong> 進 <strong>P site</strong>（M-111-1_89＝B）。<br>③ 50S 合體、GTP 水解、IF1–3 全離。", "SD 序列配 16S rRNA 3' 端、antiparallel duplex；SD 為 5'-AGGAGG-3'，位於 AUG 上游 5'-UTR。"], trap: "D-111-2_79＝B（fMet-tRNAᶠᴹᵉᵗ 直入 P site）。" },
+        { id: "u13_3", x: 472, y: 30, k: "activate", title: "真核 43S（eIF1/1A/2/3/5B）", brief: "eIF1(E)/eIF1A(A)/eIF3(擋60S)", src: "27.2 p.60–62", pts: ["40S 先綁 eIF1/1A/3，再接三元複合體（<strong>eIF2–GTP + Met-tRNAᵢᴹᵉᵗ</strong>）及 eIF5/5B → <strong>43S preinitiation complex</strong>。"], trap: "大小次單元<strong>分開先綁 mRNA</strong>（M-109-1_84＝C 錯誤）。" },
+        { id: "u13_4", x: 248, y: 168, k: "warn", title: "eIF4F vs PABP 閉環", brief: "eIF4F = 4E + 4A + 4G（不含 4B！）", src: "27.2 p.62–66", pts: ["<strong>eIF4F 嚴格定義僅三員：</strong><strong>eIF4E</strong>（綁 5' cap）、<strong>eIF4A</strong>（ATPase/helicase）、<strong>eIF4G</strong>（橋接 4E、eIF3 與 3' 端 <strong>PABP</strong> 形成 <strong>mRNA 閉環</strong>）。", "暫時性搭檔 <strong>eIF4B</strong> <strong>不在</strong> eIF4F 內（M-104-2_35＝B）！"], trap: "MB_28.3 p.70 舊圖把 Mnk1 畫進括號，以 27.2 定義為準。" },
+        { id: "u13_5", x: 472, y: 168, k: "activate", title: "掃描 → 80S（eIF5 / 5B）", brief: "無 SD 序列｜少數用 IRES", src: "27.2 p.64–68", pts: ["48S 複合體自 5' cap 耗 ATP 掃描至 AUG → <strong>eIF5</strong> 促 eIF2 水解 GTP → <strong>eIF5B</strong>（類比 IF2）水解 GTP 釋離各因子 → 60S 合體成 80S。"], trap: "SD 序列對真核最不重要（M-110-2_84＝D）。" }
+      ],
+      edges: [
+        { f: "u13_1", t: "u13_2", k: "flow", lbl: "原核" },
+        { f: "u13_1", t: "u13_3", k: "flow", lbl: "真核" },
+        { f: "u13_3", t: "u13_4", k: "activate", lbl: "48S" },
+        { f: "u13_4", t: "u13_5", k: "activate", lbl: "scanning" }
+      ]
+    },
+    {
+      id: "u14", num: 14, stage: "D", scope: "both", name: "🔥高頻｜Stage 3–4：延伸・終止・救回・能量帳", src: "27.2 p.5–15, 70–93 + 27.3 p.20",
+      causal: "23S rRNA（A2451 ribozyme）催化胜肽鍵；EF-Tu/EF-G 各耗 1 GTP；每鍵淨 ΔG'° = −101 kJ/mol（4 鍵）。含移回之 M-108-2_84！",
+      jumps: [["嚴苛反應", "u6", "u6_3"], ["白喉毒/Ricin", "u15", "u15_6"]],
+      nodes: [
+        { id: "u14_1", x: 24, y: 30, k: "warn", title: "核糖體組成 & M-108-2_84", brief: "區分 E. coli / 酵母 / 人類", src: "27.2 p.5–15 + 27.3 p.20", pts: ["• <strong>E. coli 70S</strong>：30S(16S+21)；50S(<strong>23S 實 2,904 nt / 圖印 3,200</strong>+5S+<strong>33 種 / 36 分子</strong>)。<br>• <strong>酵母 80S</strong>：40S(18S+33)；60S(<strong>25S</strong>+5.8S+5S+<strong>46</strong>，總 79；Pol I=<strong>35S</strong>)。<br>• <strong>人類 80S</strong>：40S(18S+33)；60S(<strong>28S</strong>+5.8S+5S+<strong>47</strong>，總 80；Pol I=<strong>47S</strong>)。", "<strong>M-108-2_84＝C</strong>（已由 U17 移回）：脊椎動物 <strong>Pol III 合成 5S rRNA 與 tRNA</strong>。"], trap: "細胞內 RNA 含量最高＝rRNA（D-111-1_79＝C）。" },
+        { id: "u14_2", x: 248, y: 30, k: "flow", title: "延伸①：EF-Tu & GTPγS", brief: "帶 aa-tRNA 入 A site｜毫秒校對", src: "27.2 p.71, 80", pts: ["<code>aa-tRNA + EF-Tu–GTP</code> 入 A site，GTP 水解前後各留數毫秒供配對校對；<strong>EF-Ts</strong> 為 GEF 換回 GTP（真核對應 eEF1α / eEF1βγ）。", "<strong>GTPγS</strong> 減慢水解 → <strong>提精準度、降速度</strong>。"], trap: "延伸順序：①入位 ②胜肽鍵 ③移位 ④離開（M-111-2_86＝A）。" },
+        { id: "u14_3", x: 472, y: 30, k: "activate", title: "延伸②③：Ribozyme & EF-G", brief: "23S A2451｜EF-G 模擬 EF-Tu–tRNA", src: "27.2 p.72–79", pts: ["Peptidyl transferase 18 Å 內無蛋白，由 <strong>23S rRNA（A2451）</strong>執行（<strong>ribozyme</strong>，M-109-2_84＝D）。", "<strong>EF-G–GTP</strong>（真核 eEF2，非典型 GEF/GAP）模擬 EF-Tu–tRNA 推動移位，耗 <strong>GTP→GDP+Pi</strong>（M-112-1_84＝B）。"], trap: "M-111-1_90 國考選項中結構最似 tRNA 者選 <strong>RF1</strong>。" },
+        { id: "u14_4", x: 24, y: 168, k: "feedback", title: "停滯救援：EF-P & tmRNA", brief: "Pro–Pro 卡頓 / trans-translation", src: "27.2 p.81–83", pts: ["• 連續 Pro 卡頓：細菌 <strong>EF-P</strong> / 真核 <strong>eIF5A</strong> 解圍。<br>• 無終止密碼子 non-stop complex：<strong>tmRNA（帶 Ala + stop）＋ SmpB</strong> 執行 trans-translation，破損 mRNA 與標籤肽皆降解。"], trap: "tmRNA 5' 端似 tRNA、3' 端似 mRNA。" },
+        { id: "u14_5", x: 248, y: 168, k: "inhibit", title: "Stage 4 終止 & 能量帳", brief: "RF1/2/RRF vs eRF1+eRF3｜淨 −101", src: "27.2 p.86–91 + 補充", pts: ["細菌 <strong>RF-1（UAA/UAG）、RF-2（UAA/UGA）、RF-3</strong>＋<strong>RRF</strong>/EF-G/IF3 回收；真核 <strong>eRF1（全 3 碼）＋ eRF3（GTPase）</strong>。", "<strong>能量帳正負號修正：</strong>水解 4 高能鍵（AARS 2＋EF-Tu 1＋EF-G 1）<strong>−122 kJ/mol</strong> ＋ 形成 1 胜肽鍵 <strong>+21 kJ/mol</strong> ＝ <strong>淨 ΔG'° −101 kJ/mol</strong>。"], trap: "基因內部突變成終止碼稱 <strong>nonsense mutation</strong>（M-105-1_35＝D）。" },
+        { id: "u14_6", x: 472, y: 168, k: "flow", title: "Polysome & Expressome", brief: "細菌 mRNA 壽命數分鐘", src: "27.2 p.92–93", pts: ["<strong>Polysome</strong>（10–100 核糖體共譯一條 mRNA）；細菌轉錄與轉譯皆 5'→3' 偶聯成 <strong>expressome</strong>。"], trap: "短壽命利於快速關掉不需之蛋白。" }
+      ],
+      edges: [
+        { f: "u14_1", t: "u14_2", k: "flow" },
+        { f: "u14_2", t: "u14_3", k: "activate", lbl: "A2451" },
+        { f: "u14_3", t: "u14_5", k: "inhibit", lbl: "遇 Stop" },
+        { f: "u14_2", t: "u14_4", k: "feedback", lbl: "卡頓/破損" },
+        { f: "u14_5", t: "u14_6", k: "flow", lbl: "回收循環" }
+      ]
+    },
+    {
+      id: "u15", num: 15, stage: "D", scope: "both", name: "🔥高頻｜真核轉譯抑制・RNAi・lncRNA・藥毒", src: "MB_28.3 p.63–78 + 27.2 p.108–114",
+      causal: "已移除假因果箭頭：明確分為 A 轉譯抑制、B RNAi（具真實上下游）、C ncRNA、D 藥毒 4 個獨立群組。",
+      jumps: [["eIF4F", "u13", "u13_4"], ["eEF2", "u14", "u14_3"], ["Ran-GTP", "u17", "u17_3"]],
+      groups: [
+        { lbl: "群組 A｜真核轉譯抑制（平行機制）", nodes: ["u15_1", "u15_2"] },
+        { lbl: "群組 B｜RNAi 真實流程", nodes: ["u15_3", "u15_4"] },
+        { lbl: "群組 C｜逆境/延伸 ncRNA", nodes: ["u15_5"] },
+        { lbl: "群組 D｜抗生素與毒素", nodes: ["u15_6"] }
+      ],
+      nodes: [
+        { id: "u15_1", x: 24, y: 34, k: "inhibit", title: "HRI/HCR → eIF2α-P", brief: "sequesters 鎖死 eIF2B", src: "MB_28.3 p.63–68", pts: ["缺鐵／heme → <strong>HRI（HCR）</strong>磷酸化 eIF2α → eIF2(αP)-GDP <strong>sequesters 鎖死 eIF2B</strong> → 全面關 globin 轉譯（無核網狀紅血球關鍵調控）。"], trap: "M-107-2_84＝C（磷酸化 eIF2）。" },
+        { id: "u15_2", x: 248, y: 34, k: "activate", title: "mTORC1 → 4E-BP", brief: "反向開關：磷酸化＝開！", src: "MB_28.3 p.70", pts: ["mTORC1 活化磷酸化 4E-BP 使其鬆手＝<strong>開轉譯</strong>；<strong>Rapamycin</strong>／壓力＝未磷酸化搶走 eIF4E 阻斷 eIF4F 關轉譯。"], trap: "與 eIF2α-P 方向完全相反！" },
+        { id: "u15_3", x: 472, y: 34, k: "feedback", title: "Drosha → XPO5 出核", brief: "pri-miRNA → ~70 nt 凸環", src: "MB_28.3 p.71–72 + 補充", pts: ["核內 <strong>Drosha（DGCR8）</strong>切 pri-miRNA 成 ~70 nt 內部帶凸環 <strong>pre-miRNA</strong> → <strong>Exportin-5（Ran-GTP）</strong>出核。"], trap: "<strong>stRNA 不是 Drosha 前驅物</strong>（是 Dicer 切後的發育暫時性 miRNA）！" },
+        { id: "u15_4", x: 472, y: 186, k: "feedback", title: "Dicer → Ago/RISC", brief: "stRNA / siRNA → 3'-UTR regulons", src: "MB_28.3 p.71–78 + 補充", pts: ["胞質 <strong>Dicer</strong>（亦切外源完美 Duplex RNA→siRNA）→ <strong>stRNA / miRNA duplex</strong> → 裝載 <strong>Ago/RISC</strong> → 結合目標 <strong>3'-UTR</strong>（形成 <strong>regulons</strong>）→ 降解或抑轉譯。"], trap: "M-101-1_37＝B；M-103-2_34＝D；D-113-1_78＝D（3'-UTR）。" },
+        { id: "u15_5", x: 24, y: 186, k: "warn", title: "HSR1 / 7SK / B2", brief: "~600 / 331 / ~178 nt ncRNA", src: "MB_28.3 p.75", pts: ["• <strong>HSR1（~600 nt）+ eEF1A</strong> 促 HSF1 脫 Hsp90 三聚化開熱休克<br>• <strong>7SK（331 nt）</strong>綁 pTEFb 抑延長<br>• <strong>B2（~178 nt）</strong>直綁 Pol II 阻轉錄"], trap: "紅燈必背 3 條 ncRNA！" },
+        { id: "u15_6", x: 248, y: 186, k: "inhibit", title: "抗生素與毒素", brief: "Puromycin 兩邊｜Penicillin 排除", src: "27.2 p.108–114", pts: ["<strong>兩邊：</strong>Puromycin（M-101-2_46＝D）。<br><strong>70S：</strong>Tet（堵 A）、Chloramph（50S）、Strep。<br><strong>80S：</strong>Cycloheximide（60S）、白喉毒（eEF2）、Ricin（28S A 去嘌呤）。"], trap: "<strong>Penicillin</strong> 打細胞壁，無關轉譯（M-110-2_85 / D-112-2_80＝C）。" }
+      ],
+      edges: [
+        { f: "u15_3", t: "u15_4", k: "feedback", lbl: "XPO5 出核" }
+      ]
+    },
+    {
+      id: "u16", num: 16, stage: "E", scope: "both", name: "摺疊・PTM・ER 分泌線與 M6P", src: "27.2 p.95–106 + 27.3 p.4–17",
+      causal: "伴護蛋白輔助摺疊與 8 大 PTM；N 端疏水訊號經 SRP（GTP 對接）入 ER 進行 N-醣基化（Dolichol-P），再於高基氏體加 M6P 送溶酶體。",
+      jumps: [["Tunicamycin 表", "u16", "u16_4"], ["核受體 Hsp", "u10", "u10_5"]],
+      nodes: [
+        { id: "u16_1", x: 24, y: 30, k: "flow", title: "摺疊：GroEL/ES & Hsp", brief: "7 ATP / 腔｜PDI・PPI", src: "27.2 p.95–96", pts: ["<strong>PDI</strong>（雙硫鍵）、<strong>PPI</strong>（Pro 順反）；Hsp70 遞送中間體入細菌 <strong>GroEL/GroES</strong>（真核 Hsp60，單側耗 <strong>7 ATP</strong>，管 10%–15% E. coli 蛋白）。"], trap: "防止無效聚集。" },
+        { id: "u16_2", x: 248, y: 30, k: "flow", title: "8 大轉譯後修飾 PTM", brief: "詳見 ③ 表 ⑤", src: "27.2 p.97–106", pts: ["N-乙醯化(~50%)、訊號切除、磷酸化/γ-羧化(prothrombin)/甲基化、醣基化、異戊二烯化(Cys-Ras)、輔基、蛋白酶切割(pro-insulin)、雙硫鍵。"], trap: "Farnesyl PP 錨定 Ras 若阻斷可失活致癌活性。" },
+        { id: "u16_3", x: 472, y: 30, k: "warn", title: "ER 共轉譯：SRP 循環", brief: "7SL-RNA+6 蛋白｜第 6 步註記", src: "27.3 p.4–9 + 補充", pts: ["N 端訊號（13–36 aa，10–15 疏水+正電頭+短極性尾 Ala）露出 → <strong>SRP</strong>（300 nt 7SL-RNA+6 蛋白）停在 ~70 aa → 綁 ER 受體（雙方水解 <strong>GTP</strong> 解離）。", "<strong>第 6 步勘誤並列：</strong>講義印「ATP 驅動」，現代機制主靠<strong>核糖體延伸推入</strong>＋腔內 <strong>BiP 耗 ATP 拉動/摺疊</strong>。"], trap: "signal peptidase 於 ER 腔切去訊號。" },
+        { id: "u16_4", x: 140, y: 168, k: "activate", title: "N-醣基化（Dolichol-P）", brief: "14 殘基寡醣→Asn｜Tunicamycin", src: "27.3 p.10–12", pts: ["載體 <strong>dolichol phosphate</strong>（n=9–22，M-95-1_33＝B）組好 14 殘基核心寡醣接至 <strong>Asn</strong>（修剪保留五醣核）。<strong>Tunicamycin</strong> 模擬 UDP-GlcNAc 阻斷第 1 步。"], trap: "細胞質蛋白不會被 N-醣基化；O-醣基化多在高基氏體/胞質。" },
+        { id: "u16_5", x: 380, y: 168, k: "warn", title: "高基氏體 M6P → 溶酶體", brief: "GlcNAc phosphotransferase｜M-105-2_33", src: "27.3 p.13–14, 17", pts: ["高基氏體辨識 3D signal patch → GlcNAc-P 接 <strong>mannose</strong> → phosphodiesterase 切 GlcNAc 露 <strong>M6P</strong> → 綁受體出芽 → 低 pH+phosphatase 放人送<strong>溶酶體</strong>。", "M6P sorting 主要發生在高基氏體反面（trans-Golgi）。"], trap: "<strong>M-105-2_33 黃色隔離待核對</strong>：請自查 105-2 醫學二官方解答第 33 題！" }
+      ],
+      edges: [
+        { f: "u16_1", t: "u16_2", k: "flow" },
+        { f: "u16_3", t: "u16_4", k: "activate", lbl: "入 ER 腔" },
+        { f: "u16_4", t: "u16_5", k: "activate", lbl: "送高基氏體" }
+      ]
+    },
+    {
+      id: "u17", num: 17, stage: "E", scope: "both", name: "非 ER 運送路線", src: "27.3 p.15, 19–31",
+      causal: "已移除假因果箭頭：5 條獨立平行路線（無跨路線上下游因果）。",
+      jumps: [["M-108-2_84 已移至 U14", "u14", "u14_1"], ["ER 共轉譯", "u16", "u16_3"]],
+      groups: [
+        { lbl: "路線 A 胞質 / 路線 B 粒線體 / 路線 C 核輸入（獨立平行）", nodes: ["u17_1", "u17_2", "u17_3"] },
+        { lbl: "路線 D 細菌外運 / 路線 E 受體媒介胞吞（獨立平行）", nodes: ["u17_4", "u17_5"] }
+      ],
+      nodes: [
+        { id: "u17_1", x: 24, y: 34, k: "flow", title: "路線 A｜胞質蛋白無訊號", brief: "免 targeting signal", src: "27.3 p.2, 31", pts: ["合成完直接留在細胞質（M-103-1_34＝D）。"], trap: "分泌/膜/粒線體皆需訊號。" },
+        { id: "u17_2", x: 248, y: 34, k: "flow", title: "路線 B｜粒線體/葉綠體", brief: "轉譯後運送（合成完釋放）", src: "27.3 p.15", pts: ["必須完整合成並離開核糖體後才啟動，由胞質伴護蛋白帶至外膜受體進入，抵達後切除 N 端訊號。"], trap: "與 ER 的共轉譯不同！" },
+        { id: "u17_3", x: 472, y: 34, k: "warn", title: "路線 C｜核輸入 Ran-GTP", brief: "NLS (K/R) 不切除｜胞質 RanGAP", src: "27.3 p.21–24 + 補充", pts: ["穿 NPC 本身為<strong>受體輔助擴散</strong>，方向性靠耗能維持的 <strong>Ran-GTP 梯度</strong>。<br>Importin α/β 抓 NLS → 核內 <strong>Ran-GTP 放貨</strong> → CAS/α 與 β/Ran-GTP 出核 → 胞質 <strong>RanGAP</strong> 水解成 GDP 放人 → NTF2 載回、Ran-GEF 換 GTP。"], trap: "M-108-2_84 已移回 U14！M-102-2_35＝C（K-K-R-R）。" },
+        { id: "u17_4", x: 140, y: 186, k: "flow", title: "路線 D｜細菌 SecB/A/YEG", brief: "SecA 水解 ATP 每步 ~20 aa", src: "27.3 p.26–27", pts: ["SecB 延遲摺疊交給內膜內側 SecA（受體兼 ATPase），逐步過 SecYEG 通道入周質空間。"], trap: "少數細菌走類 SRP 替代路徑。" },
+        { id: "u17_5", x: 380, y: 186, k: "flow", title: "路線 E｜胞吞 Clathrin/Caveolin", brief: "Dynamin 掐斷；詳見 ③ 表 ⑤", src: "27.3 p.28–29", pts: ["Transferrin 雙回收；激素/免疫雙降解；LDL 降解、受體回收。流感/白喉/SARS-CoV-2/霍亂利用此道入侵。", "SARS-CoV-2 利用胞吞入侵，受體 ACE2。"], trap: "Dynamin 為非典型 GEF/GAP。" }
+      ],
+      edges: []
+    },
+    {
+      id: "u18", num: 18, stage: "E", scope: "both", name: "蛋白質降解・N-end rule・疾病", src: "27.3 p.33–43",
+      causal: "膜/胞外/長壽命走溶酶體；缺陷/短壽命/cyclin 在細菌走 Lon/Clp，在真核經 E1–E3 接 Lys 上泛素後進 26S 蛋白酶體降解。",
+      jumps: [["Ub vs Arg", "u18", "u18_4"]],
+      nodes: [
+        { id: "u18_1", x: 24, y: 30, k: "flow", title: "溶酶體 & 細菌 AAA+ 蛋白酶", brief: "膜/胞外/長壽命｜Lon/ClpXP/FtsH", src: "27.3 p.33–35", pts: ["<strong>溶酶體（自噬）</strong>回收膜蛋白、胞外蛋白與長壽命蛋白（血紅素 ~110 天）。", "<strong>細菌耗 ATP 蛋白酶：</strong>Lon、ClpXP/AP/CP/YQ、FtsH。"], trap: "泛素系統為真核特有。" },
+        { id: "u18_2", x: 248, y: 30, k: "warn", title: "E1 → E2 → E3（接 Lys）", brief: "Ub (76 aa) + ATP → AMP+PPi", src: "27.3 p.36, 41–43", pts: ["① <strong>E1</strong> 耗 ATP 成硫酯鍵（AMP+PPi） → ② <strong>E2</strong> → ③ <strong>E3 ligase</strong> 接上目標蛋白 <strong>Lys（離胺酸）</strong>側鏈形成異肽鍵，重複成 polyubiquitin。"], trap: "泛素接 <strong>Lys</strong>，非 Arg（M-110-2_94＝A 錯誤）！" },
+        { id: "u18_3", x: 472, y: 30, k: "inhibit", title: "26S 蛋白酶體（19S+20S）", brief: "6 個 AAA+ ATPases 解摺降解", src: "27.3 p.37, 41–42", pts: ["<strong>20S core</strong>（αββα）兩端裝 <strong>19S 調節粒</strong>（辨識 poly-Ub、去泛素回收 Ub、6 個 ATPases 解摺推入分解）。降解缺陷蛋白與 <strong>cyclin</strong>。"], trap: "泛素化蛋白送<strong>蛋白酶體</strong>，非溶酶體（M-111-1_88＝C；M-111-2_85＝D 錯誤）。" },
+        { id: "u18_4", x: 140, y: 168, k: "warn", title: "N-end rule 半衰期", brief: "最短＝Arg (~2 分)｜穩定＞20 h", src: "27.3 p.38", pts: ["切去 N 端 Met 後首個殘基決定壽命：穩定（>20 h）<strong>Ala/Gly/Met/Ser/Thr/Val</strong>；最短 <strong>Arg（~2 分）</strong>、Asp/Leu/Lys/Phe（~3 分）。"], trap: "勿與 Ub 結合位 Lys 搞混！" },
+        { id: "u18_5", x: 380, y: 168, k: "flow", title: "臨床疾病連結", brief: "CF (Cl⁻) / Liddle (Na⁺) / 腫瘤", src: "27.3 p.40", pts: ["腫瘤、阿茲海默、帕金森氏症；<strong>囊腫纖維化 CF</strong>＝Cl⁻ 通道降解過快；<strong>Liddle syndrome</strong>＝腎 Na⁺ 通道無法降解致早發性高血壓。"], trap: "部分病原菌可劫持宿主泛素系統。" }
+      ],
+      edges: [
+        { f: "u18_2", t: "u18_3", k: "inhibit", lbl: "poly-Ub" },
+        { f: "u18_4", t: "u18_2", k: "warn", lbl: "不穩定訊號" },
+        { f: "u18_3", t: "u18_5", k: "flow", lbl: "異常累積/過快" }
+      ]
+    },
+    {
+      id: "u19", num: 19, stage: "E", scope: "euk", lowFreq: true, name: "發育級聯、幹細胞與 Evo-Devo", src: "MB_28.3 p.80–116（低頻）",
+      causal: "已移除假因果箭頭：明確分為 A 果蠅發育級聯、B 幹細胞與 iPSC、C Evo-Devo 三個平行主題。",
+      jumps: [["Homeodomain", "u2", "u2_4"]],
+      groups: [
+        { lbl: "主題 A｜果蠅發育級聯（7 / 9 / 14 時軸 → Hox）", nodes: ["u19_1", "u19_2", "u19_3"] },
+        { lbl: "主題 B｜幹細胞與 iPSC（平行）", nodes: ["u19_4"] },
+        { lbl: "主題 C｜Evo-Devo（平行）", nodes: ["u19_5"] }
+      ],
+      nodes: [
+        { id: "u19_1", x: 24, y: 34, k: "flow", title: "7 / 9 / 14 核分裂時軸", brief: "第 7 次梯度｜9 移邊｜14 細胞化", src: "MB_28.3 p.85–86 + Lehninger", pts: ["<strong>Bicoid 第 7 次核分裂</strong>建立從前端向外擴散的濃度梯度；與<strong>第 9 次移到邊緣 / 第 14 次細胞化（~6,000 細胞）</strong>並存。"], trap: "兩套數字皆正確，彼此不衝突！" },
+        { id: "u19_2", x: 248, y: 34, k: "activate", title: "Bicoid / Nanos / ftz", brief: "ftz＝7 條紋（pair-rule）", src: "MB_28.3 p.89–93", pts: ["Bicoid（前）活 Hunchback / 抑 Caudal；Nanos+Pumilio（後）抑 Hunchback。<br><strong>ftz（pair-rule，7 條紋）</strong>；14 條紋是 segment polarity 基因（如 engrailed）。", "多數真核發育轉譯抑制蛋白綁 3'-UTR（非 5'-UTR）；Bicoid 為 morphogen（依濃度決定命運），在腹部也是 caudal 的轉譯 repressor。"], trap: "Bicoid 兼具轉錄活化與 3'-UTR 轉譯抑制。" },
+        { id: "u19_3", x: 472, y: 34, k: "flow", title: "Hox 與拼寫勘誤", brief: "homeobox 180 bp / 60 aa / HTH", src: "MB_28.3 p.94–100", pts: ["<strong>Antp</strong>（誤在頭→觸角變腿）、<strong>Ubx</strong>（突變→T3 長第二對翅）。M-109-1_85＝B（後期決定體節詳細結構）。"], trap: "p.95 誤印 Ser/adb，實為 <strong>Scr/abd-A/Abd-B</strong>；p.98–99 不考。" },
+        { id: "u19_4", x: 74, y: 186, k: "feedback", title: "幹細胞・iPSC・障礙", brief: "Gurdon 1962 / Yamanaka 2006 / 2012 諾", src: "MB_28.3 p.104–111 + 補充", pts: ["Totipotent→Pluripotent (Thomson 1998 ICM)→Multipotent (HSC)。Yamanaka 4 因子（OCT3/4, SOX2, c-MYC, KLF4）；<strong>H3K9me3</strong> 重編程障礙；<strong>teratoma（畸胎瘤）</strong>驗證。"], trap: "ESC 不含胎盤，屬 pluripotent。" },
+        { id: "u19_5", x: 410, y: 186, k: "flow", title: "Evo-Devo 三例", brief: "CaM/Bmp4、eyeless、TKTL1", src: "MB_28.3 p.112–116", pts: ["雀喙 <strong>CaM/Bmp4</strong>；果蠅 <strong>eyeless (ey)</strong>＝Pax6 同源；<strong>TKTL1</strong>：現代人 <strong>Arg</strong> vs 尼安德塔人 <strong>Lys</strong>（額葉神經生成較強）。"], trap: "TKTL1 僅差單一胺基酸。" }
+      ],
+      edges: [
+        { f: "u19_1", t: "u19_2", k: "flow" },
+        { f: "u19_2", t: "u19_3", k: "activate" }
+      ]
+    }
+  ];
+
+  /* --------------------------------------------------------------
+   * 4. 6 Comparison Tables & 15 Errata Rows
+   * -------------------------------------------------------------- */
+  var TABLES = [
+    {
+      id: "t1", title: "① 原核 vs 真核（區分物種）",
+      cols: ["比較項目", "原核（E. coli）", "酵母菌（80S）", "人類（80S）"],
+      rows: [
+        ["預設狀態與空間", "預設可接觸；胞質轉錄轉譯偶聯（expressome）", "染色質遮蔽預設 OFF；核內轉錄、胞質轉譯", "染色質遮蔽預設 OFF；核內轉錄、胞質轉譯"],
+        ["核糖體組成", "<strong>70S</strong>：30S(16S+21)；50S(<strong>23S 實 2,904 nt / 圖印 3,200 nt</strong> + 5S + <strong>33 種 / 36 分子</strong>，因 bL7/bL12 四聚體)", "<strong>80S</strong>：40S(18S+33)；60S(<strong>25S</strong>+5.8S+5S+<strong>46</strong>，總計 <strong>79</strong>)", "<strong>80S</strong>：40S(18S+33)；60S(<strong>28S</strong>+5.8S+5S+<strong>47</strong>，總計 <strong>80</strong>)"],
+        ["Pol I 轉錄前驅 rRNA", "無 Pol I（單一 RNAP）", "<strong>35S pre-rRNA</strong>", "<strong>47S pre-rRNA</strong>（Pol III 產 5S rRNA & tRNA）"],
+        ["起始定位與首個 AA", "SD–16S rRNA 3' 端；<strong>fMet</strong>-tRNAᶠᴹᵉᵗ 直進 P site", "5' cap 掃描（eIF4F+PABP 閉環）；<strong>Met</strong>", "5' cap 掃描 / IRES；<strong>Met</strong>（粒線體仍用 fMet）"],
+        ["因子對應", "IF1/IF2/IF3；EF-Tu/EF-Ts/EF-G；EF-P；RF1/RF2(+RRF)", "eIF1A/eIF5B/eIF3；eEF1α/eEF1βγ/eEF2；eIF5A；eRF1+eRF3", "eIF1A/eIF5B/eIF3；eEF1α/eEF1βγ/eEF2；eIF5A；eRF1+eRF3"],
+        ["蛋白質降解", "Lon、ClpXP/AP/CP/YQ、FtsH（AAA+ ATPase）", "Ub–26S 蛋白酶體＋液泡", "Ub–26S 蛋白酶體＋溶酶體"]
+      ]
+    },
+    {
+      id: "t2", title: "② 蛋白 Motif 與活化域",
+      cols: ["分類", "名稱", "關鍵尺寸 / 結構特徵", "代表蛋白 / 考場陷阱"],
+      rows: [
+        ["DBD", "Helix-turn-helix (HTH)", "~20 aa，2 α-helix 夾 β-turn", "Lac repressor；原核最常見（≠ bHLH）"],
+        ["DBD", "Zinc finger (ZF)", "~30 aa，4 Cys 或 2 Cys/2 His + Zn²⁺", "Sp1（3 指）、核受體（2 指 8 Cys）；常串聯"],
+        ["DBD", "Homeodomain", "60 aa（180 bp homeobox），近 HTH", "Bicoid、Antp、Ubx（發育體節）"],
+        ["DBD/RBD", "RRM（+ 其他 RBP）", "90–100 aa，β₁-α₁-β₂-β₃-α₂-β₄", "Pumilio 實為 PUF domain；NF-κB 非標準 RRM"],
+        ["PPI 二聚體", "Leucine zipper (LZ)", "每 7 殘基一 Leu，coiled coil（<strong>無 Zn²⁺</strong>）", "C/EBP、Jun、Fos、GCN4（M-107-1_78）"],
+        ["PPI 二聚體", "Basic HLH (bHLH)", "~50 aa 兩親螺旋夾可變 loop", "多細胞發育 TF"],
+        ["活化區", "Acidic domain", "富含負電殘基（不結合 DNA）", "Gal4p（D-112-1_80 最不易綁 DNA）"],
+        ["活化區", "Gln-rich domain", "約 25% <strong>Gln</strong>（非 Glu）", "Sp1（綁 GC box <code>GGGCGG</code>）"],
+        ["活化區", "Pro-rich domain", "&gt;20% Pro", "CTF1（綁 CCAAT <code>TGGN₆GCCAA</code>）"]
+      ]
+    },
+    {
+      id: "t3", title: "③ 調控開關與 HRE 總表",
+      cols: ["系統", "效應分子 / 訊號", "結合對象", "開/關結果與易錯點"],
+      rows: [
+        ["lac operon (負)", "allolactose / IPTG", "Lac repressor（綁 O₁ + O₂/O₃）", "脫離 operator → <strong>ON（~1,000×）</strong>；O₂ 在 lacZ 內"],
+        ["lac operon (正)", "cAMP（低葡萄糖升高）", "CRP (CAP)（啟動子旁）", "助 RNAP 開雙股 → <strong>ON（~50×）</strong>"],
+        ["trp operon (粗)", "Trp（corepressor）", "trp repressor（綁 DNA operator）", "結合 DNA → <strong>OFF</strong>"],
+        ["trp attenuation", "核糖體是否卡在區 1", "mRNA 前導區 1–4（14 aa 肽）", "卡區 1→2–3 讀通；未翻譯（trpL29）→3–4 <strong>弱化終止</strong>；Trp 碼換 Arg-Stop→<strong>讀通</strong>"],
+        ["SOS response", "ssDNA 活化 RecA", "LexA repressor", "促 LexA 自我裂解 → <strong>ON 修補</strong>（≠ Grb2/SOS）"],
+        ["酵母 GAL", "Galactose → Gal3p", "Gal80p–Gal4p 複合體", "釋出 Gal4p 招 SAGA → <strong>ON</strong>；葡萄糖直接覆蓋關閉"],
+        ["Type I 核受體", "ER / PR / AR / GR", "胞質 NR（綁 Hsp70/90）→ HRE", "解離 Hsp 入核 → <strong>ON</strong>；Tamoxifen 拮抗 ER"],
+        ["Type II 核受體", "TR / RXR / RAR / VDR", "核內異質二聚體 + corepressor", "<strong>1–5 rule：</strong>DR1=RAR/<strong>PPAR</strong>、DR2/5=RAR、DR3=VDR、DR4=TR（教科書）；<strong>講義表：TR=N₃</strong>"]
+      ]
+    },
+    {
+      id: "t4", title: "④ 抗生素・毒素・抑制劑",
+      cols: ["名稱", "作用範圍", "分子靶點與結果"],
+      rows: [
+        ["<strong>Puromycin</strong>", "70S & 80S 皆打", "模擬 aa-tRNA 3' 端進 A site，成 peptidylpuromycin 提前終止"],
+        ["<strong>Tetracyclines</strong>", "只打 70S", "堵住核糖體 A site，擋 aa-tRNA 結合"],
+        ["<strong>Chloramphenicol</strong>", "只打 70S（含粒/葉）", "抑制 50S peptidyl transferase"],
+        ["<strong>Streptomycin</strong>", "只打 70S", "低濃度誤讀密碼子；高濃度阻斷起始"],
+        ["<strong>Cycloheximide</strong>", "只打 80S 胞質", "抑制 60S peptidyl transferase"],
+        ["<strong>Diphtheria toxin</strong>", "只打 80S 哺乳類", "ADP-ribosylation 使 <strong>eEF2（diphthamide）</strong>失活"],
+        ["<strong>Ricin</strong>", "只打 80S 哺乳類", "將 <strong>60S 之 28S rRNA</strong> 特定 A 去嘌呤（depurination）"],
+        ["<strong>Tunicamycin</strong>", "ER N-醣基化", "模擬 UDP-GlcNAc，阻斷 Dolichol-P 第 1 步"],
+        ["<strong>Rapamycin</strong>", "真核轉譯", "抑 mTORC1 → 4E-BP 未磷酸化搶走 eIF4E → 關轉譯"],
+        ["<strong>Tamoxifen</strong>", "乳癌藥物", "拮抗雌激素受體（ER）抑制轉錄"],
+        ["<strong>2-HG</strong>", "癌代謝物（IDH 突變）", "強力抑制 <strong>JmjC</strong> 組蛋白去甲基酶"],
+        ["<strong>GTPγS</strong>", "實驗用類似物", "減慢 EF-Tu GTP 水解 → <strong>提精準度、降速度</strong>"],
+        ["<strong>Penicillin</strong>", "<strong>干擾項（無關轉譯）</strong>", "抑制細菌細胞壁合成（M-110-2_85 / D-112-2_80）"]
+      ]
+    },
+    {
+      id: "t5", title: "⑤ r-protein / PTM / 胞吞命運",
+      cols: ["類別", "項目", "核心細節"],
+      rows: [
+        ["r-protein operon", "β / str / α / S10 / spc", "抑制子依序為 <strong>L10 / S7 / S4 / L4 / S8</strong>（rRNA 親和力 ＞ mRNA）"],
+        ["PTM ①–④", "端點/訊號/殘基/醣", "N-乙醯化(~50%)、訊號切除、磷酸化/γ-羧化(prothrombin)/Lys 甲基化、N-linked(Asn) & O-linked(Ser/Thr)"],
+        ["PTM ⑤–⑧", "脂質/輔基/剪切/雙硫", "Farnesyl PP 接 Cys(Ras)、biotin/heme、pro-insulin 切割、Cys–Cys 穩定胞外蛋白"],
+        ["胞吞命運 A", "Transferrin", "配體：<strong>回收</strong>｜受體：<strong>回收</strong>"],
+        ["胞吞命運 B", "激素/生長因子/免疫複合物", "配體：<strong>降解</strong>｜受體：<strong>降解</strong>"],
+        ["胞吞命運 C", "LDL", "配體：<strong>降解（釋膽固醇）</strong>｜受體：<strong>回收</strong>"]
+      ]
+    },
+    {
+      id: "t6", title: "⑥ AARS Class I/II & Sec/Pyl",
+      cols: ["類別", "胺基酸清單", "轉移位置與必背例外"],
+      rows: [
+        ["Class I (10)", "Arg, Cys, Gln, Glu, Ile, Leu, Met, Trp, Tyr, Val", "先接 tRNA 末端 A 之 <strong>2'-OH</strong>，再轉酯移至 3'-OH"],
+        ["Class II (10)", "Ala, Asn, Asp, Gly, His, Lys, Phe, Pro, Ser, Thr", "直上 <strong>3'-OH</strong>。<strong>例外：PheRS 結構屬 II 卻先接 2'-OH</strong>；部分古菌/細菌 LysRS 屬 I"],
+        ["Sec (第 21 AA)", "Selenocysteine（UGA）", "無專屬 AARS，先由 <strong>SerRS</strong> 裝載；細菌 SelB 直綁編碼區 SECIS（+11 nt），真核 EFSec 須 SBP2 認 3'-UTR SECIS"],
+        ["Pyl (第 22 AA)", "Pyrrolysine（UAG）", "具專屬 <strong>pyrrolysyl-tRNA synthetase</strong> 直接裝載"]
+      ]
+    }
+  ];
+
+  var ERRATA_ROWS = [
+    ["1. r1 & u4_5 trp 弱化方向修正", "已修訂", "trpL29: AUG→AUA → 3–4 終止（弱化）；Trp 密碼子換 Arg(AGG)-UGA → 完全讀通（PubMed 2231731），更正先前「Arg-Stop＝弱化」。"],
+    ["2. 移除 5 組假因果箭頭", "已修訂", "移除 U10_1→U10_4、U10_2→U10_3、U15_4→U15_5─┤U15_6、U17_3→U17_5、U19_4→U19_5（及 U7/U11 橫向假箭頭），改採平行群組框。"],
+    ["3. u8_2 簡體字修正", "已修訂", "「修饰」已改為繁體中文「修飾」。"],
+    ["4. 重置／清除改用自製 Modal", "已修訂", "不使用 window.confirm / alert，改採頁面內置確認對話框顯示將清除的進度與筆記數量。"],
+    ["5. 全域搜尋跳表格同步高亮", "已修訂", "統一透過 switchTab(tabId) 管理分頁切換與 aria-selected / active 樣式。"],
+    ["6. SVG 連線改動態 DOM 邊界", "已修訂", "每次渲染、切單元與縮放後透過 getBoundingClientRect / rAF / ResizeObserver 精準貼齊卡片外緣與群組框。"],
+    ["7. 80S 酵母 vs 人類區分", "已修訂", "酵母 25S+5.8S+5S+46（總 79；Pol I=35S）；人類 28S+5.8S+5S+47（總 80；Pol I=47S）。"],
+    ["8. VDR/MR LBD 長度勘誤", "已修訂", "人類 VDR LBD 123–427 ≈ 305 aa；MR N 端 1–602 / LBD 729/734–984 ≈ 250–256 aa。"],
+    ["9. Sec 原核 vs 真核差異", "已修訂", "細菌 SelB 直綁編碼區 SECIS（UGA 下游 ~11 nt）；真核 EFSec 需 SBP2 認 3'-UTR SECIS。"],
+    ["10. 23S rRNA 長度", "已修訂", "圖印 3,200 nt，成熟實為 2,904 nt；33 種蛋白鏈，bL7/bL12 四聚體共 36 分子。"],
+    ["11. 轉譯能量帳正負號", "已修訂", "水解 4 鍵 −122 kJ/mol ＋ 形成 1 胜肽鍵 +21 kJ/mol ＝ 淨 ΔG'° −101 kJ/mol。"],
+    ["12. SRP 第 6 步機制", "已修訂", "並列講義「ATP 驅動」與現代「核糖體延伸推入＋腔內 BiP 耗 ATP 拉動/摺疊」。"],
+    ["13. Bicoid 核分裂時間軸", "已修訂", "第 7 次核分裂建梯度，與第 9 次移邊緣 / 14 次細胞化並存。"],
+    ["14. M-106-2_90 & M-105-2_33", "待核對原卷", "已以黃色隔離，排除於錯題統計之外，附誠實查證說明。"],
+    ["15. M-108-2_84 歸回 U14", "已修訂", "Pol III 合成 5S rRNA 與 tRNA 已歸回核仁核糖體組裝節點。"]
+  ];
+
+  /* --------------------------------------------------------------
+   * 5. Complete 75 Unique Exam Questions (Directly from 6 PDFs)
+   * -------------------------------------------------------------- */
+  var QUIZ_BANK = [
+    /* Ch28.1 (9) */
+    { id: "M-106-2_86", u: "u1", n: "u1_2", q: "在細胞中，管家基因（housekeeping genes）的種類繁多，但個別基因的表現量不同。下列何者是調控管家基因表現的最主要機制？", opts: ["各基因產物合成率一致，但其降解速率各異", "各基因所轉錄的 mRNA 量一致，但其轉譯速率各異", "各基因的啟動子對 RNA 聚合酶的親和力各異", "各基因表現的程度受到不同的誘導或抑止因子所調節"], ans: "C", exp: "管家基因恆定表現，不同產物間的細胞濃度差異主要由啟動子序列對 RNAP 的親和力決定。" },
+    { id: "M-102-1_37", u: "u1", n: "u1_6", q: "促進子（enhancer）在基因轉錄（transcription）時的特性為：", opts: ["distance-independent, orientation-independent", "distance-independent, orientation-dependent", "distance-dependent, orientation-independent", "distance-dependent, orientation-dependent"], ans: "A", exp: "enhancer 可位於數千 bp 內外且正反方向皆可透過 DNA 成環活化啟動子。" },
+    { id: "M-107-1_85", u: "u1", n: "u1_6", q: "下列那一種真核細胞調控蛋白質會與增強子（enhancer）結合，以促進基因轉錄？", opts: ["轉錄活化子（transcription activators）", "輔活化子（coactivators）", "TATA-結合蛋白（TBP）", "基準轉錄因子（basal transcription factors）"], ans: "A", exp: "transcription activators 直接結合 enhancer；coactivators（如 Mediator）僅間接與蛋白作用。" },
+    { id: "M-103-2_33", u: "u2", n: "u2_1", q: "下列那一組的胺基酸的成員最有可能扮演 DNA-蛋白質辨認（DNA-protein recognition）的角色？", opts: ["Arg, Gln, Leu", "Asn, Gln, Trp", "Asn, Glu, Lys", "Glu, Lys, Pro"], ans: "C", exp: "講義明列最常與 DNA 鹼基形成氫鍵的側鏈為 Asn、Gln、Glu、Lys、Arg。" },
+    { id: "M-103-2_35", u: "u2", n: "u2_4", q: "下列何者不屬於轉錄因子和 DNA 結合區之 DNA binding domain？", opts: ["Helix-turn-helix", "Nuclear localization signal", "Zinc finger", "Homeodomain"], ans: "B", exp: "NLS 是指引蛋白進入細胞核的定位訊號，不是 DNA 結合域。" },
+    { id: "M-107-1_78", u: "u2", n: "u2_3", q: "下列關於鋅離子（zinc ion）的敘述，何者錯誤？", opts: ["鋅離子可與 leucine 結合後形成 leucine zipper，為 RNA 聚合酶的主要輔助因子", "味覺素（gustin）為含鋅離子的唾液蛋白質，缺乏時會抑制味蕾發育與味覺敏銳度", "鋅離子參與 T 細胞與單核球分泌細胞素（cytokines）的過程", "在鉛中毒中，鉛會取代 δ-aminolevulinate dehydratase 中的鋅離子抑制 heme 合成"], ans: "A", exp: "leucine zipper 靠兩親性螺旋的 Leu 疏水面捲曲成二聚體，不含 Zn²⁺。" },
+    { id: "M-111-1_91", u: "u2", n: "u2_2", q: "原核細胞內調節基因表現的許多 DNA 結合蛋白具有下列何種特殊結構模體（structural motif）？", opts: ["同源框（homeobox）", "催化三角（catalytic triad）", "EF 手掌（EF hand）", "螺旋－轉角－螺旋（helix-turn-helix）"], ans: "D", exp: "細菌代表性的 Lac repressor 等 DNA 結合蛋白皆採用 HTH 模體。" },
+    { id: "D-112-1_80", u: "u2", n: "u2_6", q: "下列那一蛋白質區域（motif），最不容易與 DNA 結合？", opts: ["helix-turn-helix", "acidic domain", "Homeodomain", "zinc finger"], ans: "B", exp: "acidic domain（富含負電）屬轉錄活化／蛋白交互作用區，會排斥帶負電的 DNA。" },
+    { id: "M-109-1_86", u: "u2", n: "u2_5", q: "下列何者負責 DNA 結合蛋白形成二聚體（protein dimers）的主要基序（motif）？", opts: ["β-barrel", "Homeodomain", "leucine zipper", "zinc finger"], ans: "C", exp: "leucine zipper（與 bHLH）屬於負責二聚體化的 protein-protein interaction domain。" },
+
+    /* Ch28.2 (11) */
+    { id: "M-102-1_36", u: "u3", n: "u3_1", q: "乳糖操縱子（lac operon）作轉錄表現時，能產生 polycistronic mRNA。下列敘述何者正確？", opts: ["一條 mRNA 上含有能調控 lac operon 的正調控因子和負調控因子", "一條 mRNA 上含有反置重複序列的編碼", "一條 mRNA 上含有多個基因的編碼", "一條 mRNA 上含有能抑制 β-半乳糖苷酶轉譯的專一性序列"], ans: "C", exp: "polycistronic mRNA 是指同一條 mRNA 上同時帶有 lacZ、lacY、lacA 等多個結構基因的編碼。" },
+    { id: "M-103-1_31", u: "u3", n: "u3_3", q: "大腸桿菌 cAMP receptor protein（CRP）與 lac 操縱子 DNA 結合後，可產生下列何種效應？", opts: ["幫助 RNA 聚合酶與 lac 啟動子結合的效應", "可抑制 lac 操縱子的活性", "可避免抑制子與 lac 的操縱基因結合", "在葡萄糖的存在下始能與 lac 操縱子結合"], ans: "A", exp: "低糖時 CRP–cAMP 結合啟動子旁並彎曲 DNA，幫助 RNAP 結合及形成開放複合體。" },
+    { id: "M-104-1_35", u: "u3", n: "u3_3", q: "CRP（cAMP receptor protein）是 lac operon 基因表現的一個主要調控因子，下列何者是 CRP 最適的描述？", opts: ["CRP 協助 RNA 聚合酶與 lac-啟動子的結合", "CRP 與 lac operon 的結合只能在葡萄糖存在下進行", "CRP 與 lac operon 的結合可防止 lac-repressor 與 operator 的結合", "CRP 與 lac-repressor 競爭 operator"], ans: "A", exp: "CRP–cAMP 屬正調控活化因子，增強 RNAP 與啟動子交互作用（~50 倍）。" },
+    { id: "M-105-2_35", u: "u3", n: "u3_6", q: "下列關於操縱子（operon）的敘述，何者錯誤？", opts: ["只在真核生物上發現", "包含 promoter", "包含 operator", "包含 structural genes"], ans: "A", exp: "operon 是原核（細菌）基因簇調控的代表構造，高等真核幾乎無 operon。" },
+    { id: "M-106-2_83", u: "u3", n: "u3_1", q: "配對各基因功能：a. 基因 I、b. β-半乳糖苷酶、c. 透性酶｜I. 具分解乳糖酵素活性、II. 為一轉送蛋白質、III. 基因產物可調控 lac operon", opts: ["a-I, b-III, c-II", "a-II, b-III, c-I", "a-II, b-I, c-III", "a-III, b-I, c-II"], ans: "D", exp: "lacI＝抑制子調控（III）、lacZ＝β-gal 分解乳糖（I）、lacY＝permease 轉運蛋白（II）。" },
+    { id: "M-108-1_85", u: "u4", n: "u4_2", q: "在大腸桿菌中，下列何者為利用弱化作用（attenuation）調控 Trp operon 表現的機制？", opts: ["弱化機制是調控色胺酸生合成酵素表現的唯一機制", "前導肽直接對 RNA 聚合酶作用以弱化轉錄表現", "前導肽上的色胺酸編碼子（Trp codons）是主要的遺傳設計，用以偵測細胞中色胺酸含量", "當色胺酸在細胞中的量很低時，會引發色胺酸操縱子的弱化作用"], ans: "C", exp: "前導肽含 2 個連續 Trp codons 用來偵測 Trp–tRNA 供給；Trp 低時會繼續讀通而非弱化終止。" },
+    { id: "M-110-1_83", u: "u4", n: "u4_1", q: "原核細胞中的操縱子（operator）通常會與下列何者結合？", opts: ["衰減子（attenuator）", "誘導子（inducer）", "啟動子（promoter）", "抑制子（repressor）"], ans: "D", exp: "operator 是 DNA 上供 repressor 結合以阻擋 RNAP 的特定序列。" },
+    { id: "M-112-2_86", u: "u4", n: "u4_4", q: "下列何者是 trp operon 調降作用（attenuation）的最佳敘述？", opts: ["當色胺酸存在時可增進 trp operon 的轉錄表現", "可調節此 operon 的轉錄表現，以因應細胞中微量色胺酸的改變", "可直接抑制 trp mRNA 轉譯作用的機制", "作用在 trp operon 內每一個基因個別的啟動子上"], ans: "B", exp: "attenuation 屬於因應胞內 Trp 微量波動的轉錄微調機制。" },
+    { id: "M-104-2_37", u: "u5", n: "u5_3", q: "RecA 是救命反應（SOS response）的主要調控蛋白，導致受 LexA 調控的基因表現增加，其機制為何？", opts: ["RecA 協同 DNA 聚合酶將 LexA 移除", "RecA 直接結合到 LexA operator 上使 LexA 分離", "RecA 結合 LexA 弱化親和力", "RecA 與 LexA 結合，引發 LexA repressor 的自體裂解（self-cleavage）"], ans: "D", exp: "受 DNA 損傷活化的 RecA 會觸發 LexA 自體催化裂解，同步開啟修復基因。" },
+    { id: "M-106-2_84", u: "u5", n: "u5_3", q: "RecA 蛋白質是 SOS 反應的主要調控因子，其作用機制為何？", opts: ["與聚合全酶結合使 LexA 脫離", "使 operator 彎曲致使 LexA 分離", "使 LexA 抑制子自我裂解，並解除其對操縱子的抑制作用", "與 LexA 競爭結合 operator"], ans: "C", exp: "促使 LexA 自我裂解解除抑制（derepression）。" },
+    { id: "M-107-1_83", u: "u5", n: "u5_3", q: "原核 DNA 受到大量損害進行修補時，下列何種蛋白質會被分解以啟動修補蛋白質基因轉錄？", opts: ["RecA", "LexA", "UvrA", "Lac repressor"], ans: "B", exp: "被自我裂解分解掉的抑制子是 LexA。" },
+
+    /* MB_28.3 (11) */
+    { id: "MB28.3-p17", u: "u8", n: "u8_4", q: "下列何者是真核細胞組蛋白去乙醯酶（histone deacetylase）之主要功能？（原講義未印題號）", opts: ["調節基因之轉錄", "增加組蛋白之濃度", "減少 mRNA 轉譯之作用", "增加真核起始因子 2（eIF2）蛋白質穩定性"], ans: "A", exp: "HDAC（含 SIRT1–7）移除組蛋白乙醯基收緊染色質，調節基因轉錄。" },
+    { id: "M-97-2_36", u: "u10", n: "u10_5", q: "Tamoxifen 最常應用於治療乳癌等癌症，其主要機轉為抑制下列何種荷爾蒙感受體之轉錄能力？", opts: ["androgen receptor", "estrogen receptor", "thyroid hormone receptor", "vitamin D receptor"], ans: "B", exp: "Tamoxifen 為選擇性雌激素受體（ER）調節／拮抗劑。" },
+    { id: "M-106-2_90", u: "u10", n: "u10_5", status: "verify", q: "【待核對原卷】下列關於類固醇激素受體（steroid hormone receptor）作用的敘述，何者錯誤？", opts: ["熱休克蛋白會與受體之類固醇結合區結合，抑制受體活性", "類固醇激素受體不屬於細胞膜上的受體", "與配體結合後構型改變，與熱休克蛋白解離後活化", "受體活化後會與 DNA 上 HREs 結合幫助基因表現"], ans: "A", exp: "講義考古題投影片（MB 28.3 p.56）勾 A。外部題庫網站也標 A，但本次未能取得考選部官方原卷答案與完整逐項詳解，請自行對照原卷。" },
+    { id: "M-107-2_99", u: "u10", n: "u10_5", q: "糖皮質激素（glucocorticoids）主要是以下列何種方式進入細胞，調節基因轉錄作用？", opts: ["與細胞膜受體結合再進入細胞直綁 DNA", "與細胞膜受體結合後經訊息傳遞路徑", "直接通過細胞膜後直接結合 DNA", "直接通過細胞膜，進入細胞後和受體結合，再結合在 DNA 序列上"], ans: "D", exp: "脂溶性類固醇激素簡單擴散穿膜，結合胞內核受體後再綁 HRE。" },
+    { id: "M-108-2_97", u: "u10", n: "u10_5", q: "有關糖皮質激素－受體複合物影響轉錄的敘述，下列何者錯誤？", opts: ["主要是與其它轉錄因子結合，進而抑制基因表現", "激素－受體複合物是在細胞內形成", "結合在可辨識的 DNA 序列上影響基因轉錄", "受體具有典型的 DNA 結合區域，與激素結合區域不同"], ans: "A", exp: "典型機制是作為轉錄活化子直接結合 DNA 上 HRE 招募輔活化子與 Pol II。" },
+    { id: "M-111-1_79", u: "u10", n: "u10_5", q: "庫欣氏症（Cushing syndrome）為腎上腺皮質類固醇分泌過多的疾病，下列敘述何者錯誤？", opts: ["腎上腺皮質類固醇合成的前驅物是膽固醇", "類固醇無法穿透細胞膜，故必須作用於細胞膜上之受體", "腎上腺皮質類固醇與其受體結合可造成受體構形改變", "受體經活化之後可調控基因轉錄作用"], ans: "B", exp: "類固醇屬脂溶性小分子，可直接穿透細胞膜結合胞內核受體。" },
+    { id: "M-107-2_84", u: "u15", n: "u15_1", q: "在網狀紅血球（reticulocytes）缺乏鐵時會抑制血紅素（hemoglobin）合成，其機轉主要是：", opts: ["對 CREBP 進行磷酸化", "對 SREBP 進行磷酸化", "對真核起始因子 2（eIF2）進行磷酸化", "對真核起始因子 4E（eIF4E）進行磷酸化"], ans: "C", exp: "缺鐵/heme 活化 HRI（HCR）磷酸化 eIF2α，鎖死（sequesters）eIF2B。" },
+    { id: "M-101-1_37", u: "u15", n: "u15_4", q: "RNA 干擾技術可以抑制特定基因之表現，是因為：", opts: ["促進特定基因所表現蛋白質之分解", "造成特定 RNA 分解", "抑制蛋白質之功能", "抑制 RNA 之轉錄速度"], ans: "B", exp: "siRNA/miRNA 經 Ago/RISC 導向目標 mRNA 造成降解或抑制轉譯。" },
+    { id: "M-103-2_34", u: "u15", n: "u15_4", q: "以 RNA 干擾（RNAi）方法抑制基因表現的可能機制之一為：", opts: ["抑制基因的轉錄作用", "抑制基因的轉譯後修飾作用", "抑制 mRNA 的剪接作用", "促進 mRNA 的降解（degradation）"], ans: "D", exp: "RNAi 屬於轉錄後基因靜默，促進目標 mRNA 降解。" },
+    { id: "D-113-1_78", u: "u15", n: "u15_4", q: "在內源性的 RNAi 中，下列那一個 mRNA 結構最可能與 miRNA 結合？", opts: ["內含子（intron）", "5'-UTR", "編碼序列（CDS）", "3'-非轉譯區（3'-UTR）"], ans: "D", exp: "真核內源性 miRNA 典型結合於目標 mRNA 的 3'-UTR。" },
+    { id: "M-109-1_85", u: "u19", n: "u19_3", q: "同質異化基因（homeotic genes）在果蠅胚胎發育期主要扮演何種角色？", opts: ["基因在產卵期開始轉錄，mRNA 休眠至受精後啟動", "在胚胎發育後期表現，決定每一體節的詳細結構", "決定翅膀的基因總稱", "決定眼睛顏色的基因總稱"], ans: "B", exp: "Homeotic / Hox 基因在分節後決定各體節器官與附肢形態（Antp, Ubx）。" },
+
+    /* 27.1 (13) */
+    { id: "M-96-1_40", u: "u11", n: "u11_1", q: "有一種特殊血紅素基因病變來自終止密碼子突變，下列何者不是終止密碼子？", opts: ["UAG", "UAA", "UGA", "UGG"], ans: "D", exp: "三個終止密碼子為 UAA、UAG、UGA；UGG 編碼色胺酸（Trp）。" },
+    { id: "M-105-2_36", u: "u11", n: "u11_1", q: "下列何者是蛋白質轉譯之起始胺基酸？（105-2）", opts: ["Leucine", "Cysteine", "Methionine", "Tyrosine"], ans: "C", exp: "AUG 起始密碼子對應 Methionine（細菌為甲醯化 fMet）。" },
+    { id: "M-100-1_42", u: "u11", n: "u11_1", q: "下列何者是蛋白質轉譯之起始胺基酸？（100-1）", opts: ["Leucine", "Cysteine", "Methionine", "Tyrosine"], ans: "C", exp: "同上，所有生物的起始密碼子 AUG 皆以 Methionine 系列啟動。" },
+    { id: "M-103-1_32", u: "u11", n: "u11_1", q: "下列關於真核細胞蛋白質合成之敘述，何者正確？", opts: ["所有蛋白質的 N 端起始胺基酸必為甲硫胺酸（methionine）", "所有蛋白質的 N 端起始胺基酸必為色胺酸", "所有蛋白質的 N 端起始胺基酸必為半胱胺酸", "所有蛋白質的 N 端起始胺基酸必為組胺酸"], ans: "A", exp: "真核細胞質轉譯皆由未甲醯化的 Met-tRNAᵢᴹᵉᵗ 起始（成熟後可能被切除）。" },
+    { id: "M-101-2_34", u: "u11", n: "u11_1", q: "遺傳密碼子（genetic codon）的 degeneracy 是指：", opts: ["由二個核苷酸構成", "由核酸重複使用構成", "多個遺傳密碼子可代表同一種胺基酸", "同一密碼子在不同生物代表不同胺基酸"], ans: "C", exp: "退化性／簡併性指同一胺基酸常由多個同義密碼子編碼。" },
+    { id: "M-107-1_86", u: "u11", n: "u11_3", q: "遺傳密碼（codon）與反密碼（anticodon）相互作用是經由那一種化學鍵結合？（107-1）", opts: ["氫鍵（hydrogen bond）", "離子鍵（ionic bond）", "肽鍵（peptide bond）", "縮醛鍵（acetal bond）"], ans: "A", exp: "mRNA 與 tRNA 鹼基間以反平行氫鍵配對。" },
+    { id: "M-99-2_38", u: "u11", n: "u11_3", q: "遺傳密碼（codon）與反密碼（anticodon）相互作用是經由那一種化學鍵進行？（99-2）", opts: ["氫鍵（hydrogen bond）", "離子鍵（ionic bond）", "肽鍵（peptide bond）", "縮醛鍵（acetal bond）"], ans: "A", exp: "鹼基互補配對依靠氫鍵。" },
+    { id: "M-95-1_46", u: "u11", n: "u11_3", q: "一種 tRNA 可辨識同一胺基酸的不同編碼，其原因為何？", opts: ["tRNA 上的 anticodon 5' 端鹼基具搖擺配對（wobble）能力", "tRNA 上的 anticodon 3' 端鹼基具搖擺配對能力", "anticodon 與 mRNA codon 5' 端鹼基彈性配對", "使用不同的轉譯起點所致"], ans: "A", exp: "tRNA anticodon 第 1 位（5' 端）配 mRNA codon 第 3 位（3' 端）具搖擺性。" },
+    { id: "M-106-1_35", u: "u11", n: "u11_3", q: "下列何者是擺動假說（wobble hypothesis）的最佳詮釋？", opts: ["每一 tRNA 只能辨認一個特定編碼子", "某些 tRNA 能辨認不同胺基酸的編碼子", "反編碼子上的第一個鹼基具有較彈性的配對能力", "反編碼子上的第三個鹼基只能作 Watson-Crick 式配對"], ans: "C", exp: "anticodon 5' 端第一個鹼基可彈性配對多個同義 codon 的第三位。" },
+    { id: "M-110-1_86", u: "u11", n: "u11_3", q: "下列何者是擺動假說特點？（密碼子與反密碼子均由 5' 端開始算）", opts: ["anticodon 第一個鹼基可配多種 codon 第一個鹼基", "anticodon 第三個鹼基可配多種 codon 第一個鹼基", "tRNA 的 anticodon 第一個鹼基可與多種 codon 第三個鹼基配對", "codon 第三個鹼基一般以 Watson-Crick 模式配對"], ans: "C", exp: "必背方向：anticodon 5' 第 1 位 ⇄ codon 3' 第 3 位。" },
+    { id: "D-111-2_78", u: "u11", n: "u11_3", q: "蛋白質轉譯作用中的搖擺（wobble）現象是發生在下列何者？", opts: ["反密碼子（anticodon）序列的第一位置", "反密碼子序列的第二位置", "反密碼子序列的第三位置", "密碼子序列的第二位置"], ans: "A", exp: "以 5'→3' 計，發生於 anticodon 第 1 位置。" },
+    { id: "M-113-1_85", u: "u11", n: "u11_3", q: "在酵母菌中，一個 tRNAᴬʳᵍ 具有 anticodon (5')ICG，此 tRNA 應可識別下列那一個 Arg 密碼子？", opts: ["(5')CGA", "(5')AGC", "(5')UGC", "(5')GGC"], ans: "A", exp: "反平行配對：3'-GCI-5' → 前兩碼固定配 5'-CG，搖擺位 I 可配 A/U/C → (5')CGA。" },
+    { id: "M-102-1_33", u: "u11", n: "u11_4", q: "下列那一項突變在蛋白質表現區（coding sequence）對於其蛋白質功能影響最大？", opts: ["插入一個核苷酸（nucleotide）", "把 adenine 變成 cytosine", "把 thymine 變成 cytosine", "刪除了三個核苷酸"], ans: "A", exp: "插入 1 nt 造成 frameshift 框移突變，後面整段密碼子全部跑位。" },
+
+    /* 27.2 (23) */
+    { id: "D-111-1_79", u: "u14", n: "u14_1", q: "在正常狀況下，下列那一種 RNA 分子在細胞內的含量最高？", opts: ["信使核糖核酸（mRNA）", "微小核糖核酸（miRNAs）", "核糖體核糖核酸（rRNA）", "傳遞核糖核酸（tRNA）"], ans: "C", exp: "核糖體佔細胞乾重極高且含 ~65% rRNA，含量遠高於其他 RNA。" },
+    { id: "M-110-2_87", u: "u14", n: "u14_1", q: "有關核糖體（ribosomes）的描述，下列何者最適當？", opts: ["只有大次單元含有 rRNA 分子", "rRNA 只扮演核糖體結構的角色", "大次單元是由多個大小不一的 rRNAs 和蛋白質所構成", "peptidyl transferase 催化作用由蛋白質執行"], ans: "C", exp: "大小次單元皆含 rRNA；催化由 23S/28S rRNA（ribozyme）執行。" },
+    { id: "M-109-1_83", u: "u12", n: "u12_1", q: "大部分真核細胞含 40–50 種不同 tRNAs，下列何者是這些 tRNA 之共同序列？", opts: ["3' 端含 -CCA-3' OH", "3' 端含 -AAC-3' OH", "5' 端含 -CCAp-5'", "5' 端含 -AACp-5'"], ans: "A", exp: "所有成熟 tRNA 的 3' 端 amino acid arm 皆固定為 -CCA-3' OH 供胺基酸酯化。" },
+    { id: "M-102-2_37", u: "u12", n: "u12_2", q: "關於 aminoacyl-tRNA 的合成反應，下列那一項敘述正確？", opts: ["需要 GTP 與 Mn²⁺", "需要 ATP 與 Mn²⁺", "將胺基酸接合在 tRNA 的 5' 端", "由 aminoacyl-tRNA synthetase 催化產生"], ans: "D", exp: "由 AARS 催化，需要 ATP 與 Mg²⁺，將胺基酸接於 tRNA 3' 端。" },
+    { id: "M-105-1_36", u: "u12", n: "u12_2", q: "胺醯-tRNA 合成酶（aminoacyl-tRNA synthetases）的特徵為何？", opts: ["能辨認特定的 tRNA 及胺基酸，促進胺醯-tRNA 的合成", "需要會同其他酵素將胺基酸結合到特定 tRNA 上", "需要以 GTP 活化胺基酸", "可以將胺基酸直接與 tRNA 3'-端結合而形成胺醯-tRNA"], ans: "A", exp: "需經 aminoacyl-AMP 中間體（耗 ATP），具高專一性（第二遺傳密碼）。" },
+    { id: "M-109-2_83", u: "u12", n: "u12_2", q: "胺醯-tRNA 合成酶（aminoacyl-tRNA synthetase）的功能為何？", opts: ["能使 tRNA 和相對應的胺基酸進行酯化作用（esterification）", "與特定蛋白質結合後間接促進酯化作用", "存在於核糖體中促進胜肽鍵合成", "需要 GTP 的作用才能活化胺基酸"], ans: "A", exp: "在細胞質耗 ATP 將胺基酸羧基酯化到對應 tRNA 的 3' 端。" },
+    { id: "M-112-1_87", u: "u12", n: "u12_4", q: "下列何者是胺醯-tRNA 合成酶的錯誤詮釋？", opts: ["將胺基酸接到 tRNA 的 3' 端", "反應中可將 ATP 分解並釋出 PPi", "對每一種胺基酸的特異性很高，但可接受任何一種 tRNA 作為受質", "多數生物體中對每種胺基酸皆有其專一的合成酶"], ans: "C", exp: "AARS 必須同時專一辨認胺基酸與對應的 tRNA（不可接受任意 tRNA）。" },
+    { id: "M-112-2_83", u: "u13", n: "u13_1", q: "核糖體辨識起始密碼子 AUG 啟動蛋白質合成，使用之起始胺基酸為何者？", opts: ["真核和細菌中均為 methionine", "真核和細菌中均為 N-formylmethionine", "真核細胞中為 methionine；細菌中為 N-formylmethionine", "真核細胞中為 N-formylmethionine；細菌中為 methionine"], ans: "C", exp: "真核胞質用 Met，細菌（與粒線體/葉綠體）用 fMet。" },
+    { id: "M-106-2_85", u: "u13", n: "u13_2", q: "關於原核細胞蛋白質合成的啟始階段（initiation stage），下列敘述何者正確？", opts: ["fMet-tRNAᶠᴹᵉᵗ 可同時用於啟始與延伸階段", "fMet-tRNAᶠᴹᵉᵗ 結合在 80S 起始複合體的 P site", "mRNA 5' 端的 Shine-Dalgarno sequence 會與 30S 核糖體中 16S rRNA 3' 端配對", "起始因子 IF1 會促進 fMet-tRNAᶠᴹᵉᵗ 結合在 A 位置"], ans: "C", exp: "SD（嘌呤富集）配 16S rRNA 3' 端將 AUG 定位於 P site；IF1 堵 A site。" },
+    { id: "M-110-1_85", u: "u13", n: "u13_2", q: "原核生物組裝完成的轉譯起始複合物中，起始 tRNA 位於下列那一個位置？", opts: ["A 位（aminoacyl site）", "P 位（peptidyl site）", "E 位（exit site）", "mRNA 進入通道"], ans: "B", exp: "fMet-tRNAᶠᴹᵉᵗ 是唯一直接進入 P site 的 aminoacyl-tRNA。" },
+    { id: "M-111-1_89", u: "u13", n: "u13_2", q: "下列何者在原核轉譯過程中負責將帶有甲醯基甲硫胺酸的起始 tRNA 攜帶至核糖體？", opts: ["IF1", "IF2", "IF3", "EF-Tu"], ans: "B", exp: "IF2–GTP 負責招募 fMet-tRNAᶠᴹᵉᵗ 至 30S 的 P site。" },
+    { id: "D-111-2_79", u: "u13", n: "u13_2", q: "原核細胞蛋白質轉譯作用中，下列何者可以直接結合在核糖體的 P-site 上？", opts: ["Ala-tRNAᴬˡᵃ", "fMet-tRNAᶠᴹᵉᵗ", "Met-tRNAᶠᴹᵉᵗ", "Tyr-tRNAᵀʸʳ"], ans: "B", exp: "必須經過甲醯化成為 fMet-tRNAᶠᴹᵉᵗ 才能直接進起始 P site。" },
+    { id: "M-104-2_35", u: "u13", n: "u13_4", q: "真核啟始階段需要轉譯起始因子 4F（eIF4F）複合物，下列那一種不包含於此複合物中？", opts: ["eIF4A", "eIF4B", "eIF4E", "eIF4G"], ans: "B", exp: "eIF4F 嚴格定義僅由 eIF4E + eIF4A + eIF4G 組成（不含 eIF4B）。" },
+    { id: "M-109-1_84", u: "u13", n: "u13_3", q: "關於真核細胞蛋白質合成的啟始階段，下列敘述何者錯誤？", opts: ["需要 mRNA、核糖體與 aminoacyl-tRNA 參與", "mRNA 必須具有 5' cap 或 IRES 才能參與啟始", "核糖體的大與小兩個次單元必須形成完整核糖體才能與 mRNA 結合", "啟始階段需要的 aminoacyl-tRNA 是 Met-tRNAᵢᴹᵉᵗ"], ans: "C", exp: "40S 小次單元會先結合 eIFs 與 mRNA 掃描至 AUG，最後 60S 大次單元才合體。" },
+    { id: "M-110-2_84", u: "u13", n: "u13_5", q: "下列何者對真核細胞中的蛋白質轉譯起始最不重要？", opts: ["5' 端帽結構（5' cap structure）", "內部核糖體進入位點（IRES）", "轉譯起始因子 eIF2 的參與", "夏因－達爾加諾序列（Shine-Dalgarno sequence）"], ans: "D", exp: "Shine-Dalgarno 序列是原核細菌特有的定位訊號。" },
+    { id: "M-109-2_84", u: "u14", n: "u14_3", q: "下列何者是原核細胞蛋白質合成之延伸期（elongation）的最佳敘述？", opts: ["每一胜肽鍵的合成只需消耗二個高能磷酸鍵", "aminoacyl-tRNA 首先進入核糖體的 P 位", "EF-Tu 是有利於核糖體移位作用", "肽基轉移酶（peptidyl-transferase）是一種 ribozyme"], ans: "D", exp: "肽鍵形成由 23S rRNA（A2451）催化；每鍵共耗 4 高能鍵，移位靠 EF-G。" },
+    { id: "M-112-1_84", u: "u14", n: "u14_3", q: "在蛋白質轉譯過程中，核糖體轉位（translocation）所需的能量是由下列何者提供？", opts: ["ATP → ADP + Pi", "GTP → GDP + Pi", "ATP → AMP + PPi", "GTP → GMP + PPi"], ans: "B", exp: "EF-G（真核 eEF2）水解 1 分子 GTP → GDP + Pi 推動核糖體移位。" },
+    { id: "M-111-2_86", u: "u14", n: "u14_2", q: "延伸包含：① tRNA 結合至核糖體 ② 形成胜肽鍵 ③ 轉位 ④ 空 tRNA 離開。先後順序何者最符合？", opts: ["①②③④", "③①④②", "③②①④", "①③②④"], ans: "A", exp: "標準延伸循環：① EF-Tu 帶入 A site → ② 23S rRNA 成肽鍵 → ③ EF-G 移位 → ④ E site 離開。" },
+    { id: "M-105-1_35", u: "u14", n: "u14_5", q: "下列何種突變會使轉譯過程中蛋白質的合成提前結束？", opts: ["silent mutation", "missense mutation", "suppressor mutation", "nonsense mutation"], ans: "D", exp: "nonsense mutation 將原本編碼胺基酸的密碼子突變為終止密碼子。" },
+    { id: "M-111-1_90", u: "u14", n: "u14_3", q: "下列與蛋白質轉譯相關的蛋白質分子中，何者立體結構與 tRNA 最為相似？", opts: ["IF2", "EF-Tu", "轉譯釋放因子 1（RF1）", "伴護蛋白（chaperone）"], ans: "C", exp: "本題選項中 RF1 模擬 tRNA 進入 A site 辨識終止密碼子（另註：講義 p.76 亦指 EF-G 模擬 EF-Tu–tRNA）。" },
+    { id: "M-101-2_46", u: "u15", n: "u15_6", q: "puromycin 可以抑制細菌蛋白質合成，是由於它可以：", opts: ["抑制細菌核糖體結合於 mRNA 上", "佔據 mRNA 之起始密碼位置", "促進核糖體之分解", "結合在核糖體之 A site，破壞胜肽鍵之生合成"], ans: "D", exp: "puromycin 模擬 aminoacyl-tRNA 3' 端結合 A site，形成 peptidylpuromycin 後提前脫落。" },
+    { id: "M-110-2_85", u: "u15", n: "u15_6", q: "下列何種物質不會抑制蛋白質的生合成？", opts: ["氯黴素（chloramphenicol）", "戊二醯亞胺環己酮（cycloheximide）", "青黴素（penicillin）", "嘌呤黴素（puromycin）"], ans: "C", exp: "青黴素抑制細菌細胞壁肽聚糖合成，與蛋白質轉譯無關。" },
+    { id: "D-112-2_80", u: "u15", n: "u15_6", q: "下列何種抗生素之作用與 protein translation 無關？", opts: ["Chloramphenicol", "Cycloheximide", "Penicillin", "puromycin"], ans: "C", exp: "Penicillin 標的為細菌細胞壁。" },
+
+    /* 27.3 (8) */
+    { id: "M-95-1_33", u: "u16", n: "u16_4", q: "醣蛋白（N-linked glycoprotein）生成中，攜帶寡醣分子的為下列何者？", opts: ["Isoprene", "dolichol phosphate", "Coenzyme A", "thiamine pyrophosphate"], ans: "B", exp: "14 殘基核心寡醣組裝在 ER 膜上的 dolichol phosphate 上再整段轉移至 Asn。" },
+    { id: "M-105-2_33", u: "u16", n: "u16_5", status: "verify", q: "【待核對原卷】蛋白質最常經下列何種轉譯後修飾（PTM），再送到溶酶體（lysosome）？", opts: ["糖基化（glycosylation）", "磷酸化（phosphorylation）", "蘇素化（sumoylation）", "乙醯化（acetylation）"], ans: "A", exp: "講義考古題投影片（27.3 p.17）勾 A。概念上 ER 端 N-糖基化為第一步（對應題幹「蛋白質」），高基氏體甘露糖 6-位磷酸化（M6P）為分選標籤；尚未取得考選部單格官方解答，請自行查閱 105-2 醫學二解答檔第 33 題確認。" },
+    { id: "M-108-2_84", u: "u14", n: "u14_1", q: "脊椎動物中，由下列那種酵素合成 5S rRNA 與 tRNA？（已由 U17 移回 U14）", opts: ["RNA polymerase I", "RNA polymerase II", "RNA polymerase III", "ribosomal RNase"], ans: "C", exp: "Pol I 轉錄大型前驅 rRNA（人類 47S / 酵母 35S）、Pol II 轉錄 mRNA/snoRNA、Pol III 轉錄 5S rRNA 與 tRNA。" },
+    { id: "M-102-2_35", u: "u17", n: "u17_3", q: "具有下列何種胺基酸序列之蛋白質，最有可能在轉譯後送入細胞核內？", opts: ["met-ser-ser-ala-gly-trp-val-lys-asp-val-ile-leu-leu-tyr-tyr-cys-", "met-thr-ile-ala-leu-ile-leu-leu-pro-leu-leu-phe-met-ser-ala-ala-", "met-ile-leu-lys-lys-arg-arg-met-lys-arg-arg-tyr-ser-asp-gly-ile-", "met-lys-ala-ser-asp-ser-ser-gly-arg-trp-tyr-met-his-trp-arg-ile-"], ans: "C", exp: "NLS 的典型特徵是 4–8 aa 且含多個連續鹼性殘基（lys-lys-arg-arg / lys-arg-arg）。" },
+    { id: "M-103-1_34", u: "u17", n: "u17_1", q: "由細胞核之基因所表現之蛋白質，下列何者不須 targeting 序列（signal）？", opts: ["分泌性蛋白質", "粒線體蛋白質", "膜蛋白質", "細胞質蛋白質"], ans: "D", exp: "細胞質蛋白合成完直接留在原處，不須定位訊號。" },
+    { id: "M-111-1_88", u: "u18", n: "u18_3", q: "下列何種修飾可直接導致蛋白質被蛋白酶體（proteasome）辨識並分解？", opts: ["Methylation", "Acetylation", "Ubiquitination", "glycosylation"], ans: "C", exp: "多聚泛素化（polyubiquitination）是 26S 蛋白酶體的降解標籤。" },
+    { id: "M-111-2_85", u: "u18", n: "u18_3", q: "下列有關蛋白質泛素化（ubiquitination）之敘述，何者錯誤？", opts: ["泛素與 E1 活化酶鍵結反應需要 ATP", "E2 結合酶上的泛素可經由 E3 連接酶轉移至欲分解蛋白", "蛋白質的 lysine 為發生泛素化的主要胺基酸", "泛素化的蛋白質主要經溶酶體（lysosome）分解"], ans: "D", exp: "泛素化蛋白質主要經 26S 蛋白酶體（proteasome）分解，非溶酶體。" },
+    { id: "M-110-2_94", u: "u18", n: "u18_2", q: "有關蛋白質迴轉（protein turnover）的敘述，下列何者錯誤？", opts: ["泛素（ubiquitin）結合至待分解蛋白質的精胺酸（arginine）殘基上", "自噬作用可經由溶小體內的蛋白分解酶重新利用", "細菌孢子形成涉及蛋白質迴轉", "泛素化需要 ATP 的參與"], ans: "A", exp: "泛素接於離胺酸（lysine），不是精胺酸（arginine，後者是 N-end rule 最短半衰期殘基）。" }
+  ];
+
+  /* --------------------------------------------------------------
+   * 6. Runtime State & Helper Lookups
+   * -------------------------------------------------------------- */
+  var curTab = "skeleton";
+  var curUnitId = "u1";
+  var focusedNodeId = "u1_1";
+  var curRedFilter = "all";
+  var curTableId = "t1";
+  var scale = 1, panX = 20, panY = 20;
+  var STAGE_W = 700, STAGE_H = 340, NODE_W = 196, NODE_H = 82;
+  var curModalAction = null, roCanvas = null, rafEdgePending = false;
+  var autoFitPending = false, dimActive = true;
+  var dragActive = false, dragMoved = false, dragStartX = 0, dragStartY = 0, dragPanX = 0, dragPanY = 0;
+  function getUnit(uid) {
+    for (var i = 0; i < UNITS.length; i++) {
+      if (UNITS[i].id === uid) return UNITS[i];
+    }
+    return UNITS[0];
+  }
+  function getNode(u, nid) {
+    if (!u || !u.nodes) return null;
+    for (var i = 0; i < u.nodes.length; i++) {
+      if (u.nodes[i].id === nid) return u.nodes[i];
+    }
+    return u.nodes[0] || null;
+  }
+  function getQuizForNode(uid, nid) {
+    var out = [];
+    for (var i = 0; i < QUIZ_BANK.length; i++) {
+      if (QUIZ_BANK[i].u === uid && QUIZ_BANK[i].n === nid) out.push(QUIZ_BANK[i]);
+    }
+    return out;
+  }
+
+  function applyTheme() {
+    var isDark = state.theme === "dark";
+    document.documentElement.classList.toggle("dark", isDark);
+    var tb = document.getElementById("theme-btn");
+    if (tb) tb.textContent = isDark ? "☀ 淺色" : "🌙 深色";
+  }
+
+  function updateTopStats() {
+    var uDone = 0;
+    for (var i = 0; i < UNITS.length; i++) {
+      if (state.mastered[UNITS[i].id]) uDone++;
+    }
+    var rDone = 0;
+    for (var j = 0; j < RED_LIST.length; j++) {
+      if (state.redMastered[RED_LIST[j].id]) rDone++;
+    }
+    document.getElementById("top-u-stat").textContent = uDone + "/" + UNITS.length;
+    document.getElementById("top-r-stat").textContent = rDone + "/" + RED_LIST.length;
+    document.getElementById("top-quiz-count").textContent = String(QUIZ_BANK.length);
+    document.getElementById("q-total-num").textContent = String(QUIZ_BANK.length);
+  }
+
+  /* --------------------------------------------------------------
+   * 7. Render Tab 1: Skeleton Engines & Red-Light List
+   * -------------------------------------------------------------- */
+  function renderEngines() {
+    var g = document.getElementById("engines-grid");
+    g.innerHTML = "";
+    for (var i = 0; i < ENGINES.length; i++) {
+      var e = ENGINES[i];
+      var c = document.createElement("div");
+      c.className = "engine-card";
+      c.style.setProperty("--e-col", e.col);
+      c.innerHTML = "<h4>" + e.title + "</h4>" +
+        "<div class='e-where'><strong>出現單元：</strong>" + e.where + "</div>" +
+        "<div class='e-rule'>" + e.rule + "</div>" +
+        "<div class='exc-box'>" + e.exc + "</div>";
+      g.appendChild(c);
+    }
+  }
+
+  function renderRedList() {
+    var box = document.getElementById("red-list");
+    box.innerHTML = "";
+    var shown = 0;
+    for (var i = 0; i < RED_LIST.length; i++) {
+      var r = RED_LIST[i];
+      var done = !!state.redMastered[r.id];
+      if (curRedFilter === "todo" && done) continue;
+      if (curRedFilter === "restored" && !r.restored) continue;
+      shown++;
+
+      var item = document.createElement("div");
+      item.className = "red-item" + (r.restored ? " restored" : "") + (done ? " done" : "");
+
+      var head = document.createElement("div");
+      head.className = "red-head";
+      var lbl = document.createElement("label");
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = done;
+      (function (rid) {
+        cb.addEventListener("change", function () {
+          state.redMastered[rid] = cb.checked;
+          saveState();
+          updateTopStats();
+          renderRedList();
+        });
+      })(r.id);
+      var sp = document.createElement("span");
+      sp.innerHTML = r.title;
+      lbl.appendChild(cb);
+      lbl.appendChild(sp);
+      head.appendChild(lbl);
+
+      var body = document.createElement("div");
+      body.className = "red-body";
+      body.innerHTML = r.body;
+
+      var jr = document.createElement("div");
+      jr.className = "jump-row";
+      for (var ji = 0; ji < r.jumps.length; ji++) {
+        var jp = r.jumps[ji];
+        var jb = document.createElement("button");
+        jb.type = "button";
+        jb.className = "chip-jump";
+        jb.textContent = "→ 前往 " + jp[0];
+        (function (uid, nid) {
+          jb.addEventListener("click", function () {
+            switchTab("map");
+            selectUnit(uid, nid);
+          });
+        })(jp[1], jp[2]);
+        jr.appendChild(jb);
+      }
+
+      item.appendChild(head);
+      item.appendChild(body);
+      item.appendChild(jr);
+      box.appendChild(item);
+    }
+    if (!shown) {
+      box.innerHTML = "<div class='sub-note'>目前篩選條件下沒有項目，恭喜已全數掌握！</div>";
+    }
+  }
+
+  /* --------------------------------------------------------------
+   * 8. Render Tab 2: Sidebar, Canvas, Dynamic SVG Edges & Detail Panel
+   * -------------------------------------------------------------- */
+  function renderSidebar() {
+    var sb = document.getElementById("unit-sidebar");
+    sb.innerHTML = "";
+    for (var si = 0; si < STAGES.length; si++) {
+      var st = STAGES[si];
+      var grp = document.createElement("div");
+      grp.className = "stage-group";
+
+      var stageUnits = [];
+      var stDone = 0;
+      for (var ui = 0; ui < UNITS.length; ui++) {
+        if (UNITS[ui].stage === st.id) {
+          stageUnits.push(UNITS[ui]);
+          if (state.mastered[UNITS[ui].id]) stDone++;
+        }
+      }
+
+      var th = document.createElement("div");
+      th.className = "stage-title";
+      th.innerHTML = "<span>" + st.name + "</span><span class='mono'>" + stDone + "/" + stageUnits.length + "</span>";
+      grp.appendChild(th);
+
+      for (var k = 0; k < stageUnits.length; k++) {
+        var u = stageUnits[k];
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "unit-btn" + (u.id === curUnitId ? " active" : "");
+        btn.innerHTML = "<span class='unit-btn-left'><span class='u-num'>" + u.num + "</span>" +
+          "<span class='u-name'>" + escHtml(u.name) + "</span></span>" +
+          "<span class='u-dot" + (state.mastered[u.id] ? " done" : "") + "'></span>";
+        (function (uid) {
+          btn.addEventListener("click", function () {
+            selectUnit(uid, null);
+            closeMobileDrawers();
+          });
+        })(u.id);
+        grp.appendChild(btn);
+      }
+      sb.appendChild(grp);
+    }
+  }
+
+  function applyTransform() {
+    var st = document.getElementById("canvas-stage");
+    if (st) {
+      st.style.transform = "translate(" + panX + "px," + panY + "px) scale(" + scale + ")";
+    }
+    var zl = document.getElementById("zoom-lbl");
+    if (zl) zl.textContent = Math.round(scale * 100) + "%";
+  }
+
+  function fitCanvas(ev) {
+    var vp = document.getElementById("canvas-viewport");
+    if (!vp) return;
+    var vw = vp.clientWidth;
+    var vh = vp.clientHeight;
+    if (vw < 40 || vh < 40) return;
+    var sx = (vw - 36) / STAGE_W;
+    var sy = (vh - 36) / STAGE_H;
+    scale = Math.max(0.42, Math.min(1.16, Math.min(sx, sy)));
+    panX = Math.max(14, Math.round((vw - STAGE_W * scale) / 2));
+    panY = Math.max(14, Math.round((vh - STAGE_H * scale) / 2));
+    /* 手機：自動開圖用可讀大小並對準目前節點；按「適應」才看全圖 */
+    if (vw < 600 && !(ev && ev.type === "click")) {
+      var u = getUnit(curUnitId), n = getNode(u, focusedNodeId) || u.nodes[0];
+      var pos = layoutNodePos(n, hasSkipEdge(u));
+      scale = 0.85;
+      panX = Math.round(Math.min(14, vw / 2 - (pos.x + 84) * scale));
+      panY = Math.round(vh / 2 - (pos.y + 40) * scale);
+    }
+    applyTransform();
+  }
+
+  function hasSkipEdge(u) {
+    if (!u || !u.edges || !u.nodes) return false;
+    for (var i = 0; i < u.edges.length; i++) {
+      var e = u.edges[i];
+      var n1 = getNode(u, e.f);
+      var n2 = getNode(u, e.t);
+      if (!n1 || !n2 || Math.abs(n1.y - n2.y) >= 30) continue;
+      var minX = Math.min(n1.x, n2.x);
+      var maxX = Math.max(n1.x, n2.x);
+      for (var k = 0; k < u.nodes.length; k++) {
+        var m = u.nodes[k];
+        if (m.id === n1.id || m.id === n2.id) continue;
+        if (Math.abs(m.y - n1.y) < 30 && m.x > minX && m.x < maxX) return true;
+      }
+    }
+    return false;
+  }
+
+  function layoutNodePos(n, skipFlag) {
+    // Expand column pitch from 224px (28px gap) to ~322px (~126px gap) and row pitch for labels/arches
+    return {
+      x: 32 + Math.round((n.x - 24) * 1.44),
+      y: (skipFlag ? 86 : 42) + Math.round((n.y - 30) * 1.38)
+    };
+  }
+
+  function estimateLabelWidth(txt) {
+    var w = 0;
+    for (var i = 0; i < txt.length; i++) {
+      w += txt.charCodeAt(i) > 127 ? 11.4 : 6.9;
+    }
+    return Math.max(40, Math.ceil(w) + 14);
+  }
+
+  function selectUnit(uid, nid) {
+    var u = getUnit(uid);
+    curUnitId = u.id;
+    focusedNodeId = nid && getNode(u, nid) ? nid : u.nodes[0].id;
+    dimActive = true;
+
+    renderSidebar();
+
+    var scopeLbl = u.scope === "prok" ? "原核" : (u.scope === "euk" ? "真核" : "原核・真核");
+    var scopeCls = u.scope === "prok" ? "t-flow" : (u.scope === "euk" ? "t-fb" : "t-gray");
+    document.getElementById("unit-title").innerHTML = "U" + u.num + "｜" + escHtml(u.name) +
+      " <span class='tag " + scopeCls + "'>" + scopeLbl + "</span>" +
+      (u.lowFreq ? " <span class='tag t-warn'>低考頻選看</span>" : "");
+    document.getElementById("unit-causal").textContent = u.causal + "（來源：" + u.src + "）";
+
+    var mBtn = document.getElementById("unit-master-btn");
+    var isM = !!state.mastered[u.id];
+    mBtn.classList.toggle("is-on", isM);
+    mBtn.textContent = isM ? "✓ 已掌握本單元" : "○ 標記掌握";
+
+    var jbBox = document.getElementById("unit-jumps");
+    jbBox.innerHTML = "";
+    if (u.jumps && u.jumps.length) {
+      for (var i = 0; i < u.jumps.length; i++) {
+        var jp = u.jumps[i];
+        var jb = document.createElement("button");
+        jb.type = "button";
+        jb.className = "chip-jump";
+        jb.textContent = "⇄ 跨單元：" + jp[0];
+        (function (tid, tnid) {
+          jb.addEventListener("click", function () { selectUnit(tid, tnid); });
+        })(jp[1], jp[2]);
+        jbBox.appendChild(jb);
+      }
+    }
+
+    renderUnitCanvas(u);
+    renderDetailPanel(u, focusedNodeId);
+  }
+
+  function renderUnitCanvas(u) {
+    var skipFlag = hasSkipEdge(u);
+    var maxX = 760, maxY = 300;
+    var lp, i;
+    for (i = 0; i < u.nodes.length; i++) {
+      lp = layoutNodePos(u.nodes[i], skipFlag);
+      if (lp.x + NODE_W + 40 > maxX) maxX = lp.x + NODE_W + 40;
+      if (lp.y + NODE_H + 64 > maxY) maxY = lp.y + NODE_H + 64;
+    }
+    STAGE_W = maxX;
+    STAGE_H = maxY;
+
+    var st = document.getElementById("canvas-stage");
+    st.style.width = STAGE_W + "px";
+    st.style.height = STAGE_H + "px";
+
+    var svg = document.getElementById("unit-svg");
+    svg.setAttribute("width", STAGE_W);
+    svg.setAttribute("height", STAGE_H);
+    svg.setAttribute("viewBox", "0 0 " + STAGE_W + " " + STAGE_H);
+
+    var lSvg = document.getElementById("unit-labels-svg");
+    if (lSvg) {
+      lSvg.setAttribute("width", STAGE_W);
+      lSvg.setAttribute("height", STAGE_H);
+      lSvg.setAttribute("viewBox", "0 0 " + STAGE_W + " " + STAGE_H);
+    }
+
+    var gl = document.getElementById("unit-groups-layer");
+    gl.innerHTML = "";
+    if (u.groups) {
+      for (var gi = 0; gi < u.groups.length; gi++) {
+        var gr = u.groups[gi];
+        var f = document.createElement("div");
+        f.className = "group-frame";
+        f.id = "ug-" + gi;
+        f.innerHTML = "<span class='group-lbl'>" + escHtml(gr.lbl) + "</span>";
+        gl.appendChild(f);
+      }
+    }
+
+    var layer = document.getElementById("unit-nodes-layer");
+    layer.innerHTML = "";
+    for (var k = 0; k < u.nodes.length; k++) {
+      var n = u.nodes[k];
+      var np = layoutNodePos(n, skipFlag);
+      var km = KIND_TAG[n.k] || KIND_TAG.flow;
+      var card = document.createElement("button");
+      card.type = "button";
+      card.className = "node-card";
+      card.id = "un-" + n.id;
+      card.style.left = np.x + "px";
+      card.style.top = np.y + "px";
+      card.style.width = NODE_W + "px";
+      card.style.minHeight = NODE_H + "px";
+      card.style.setProperty("--n-color", km.col);
+      card.innerHTML = "<div class='n-top'><span class='tag " + km.cls + "'>" + km.lbl + "</span>" +
+        "<span class='mono' style='font-size:10px;color:var(--text-soft);'>" + (k + 1) + "</span></div>" +
+        "<div class='n-title'>" + escHtml(n.title) + "</div>" +
+        "<div class='n-brief'>" + escHtml(n.brief) + "</div>";
+      (function (nid) {
+        card.addEventListener("click", function () {
+          focusedNodeId = nid;
+          dimActive = true;
+          applyNodeFocus(u);
+          renderDetailPanel(u, nid);
+          if (window.innerWidth <= 1120) {
+            document.getElementById("detail-panel").classList.add("open");
+            document.getElementById("backdrop").classList.add("open");
+          }
+        });
+      })(n.id);
+      layer.appendChild(card);
+    }
+
+    // Fit only after actual DOM bounds & label layers are measured in drawEdgesFromDOM
+    autoFitPending = true;
+    scheduleDrawEdges(u);
+  }
+
+  function scheduleDrawEdges(u) {
+    if (rafEdgePending) return;
+    rafEdgePending = true;
+    window.requestAnimationFrame(function () {
+      rafEdgePending = false;
+      drawEdgesFromDOM(u || getUnit(curUnitId));
+    });
+  }
+
+  function drawEdgesFromDOM(u) {
+    var stage = document.getElementById("canvas-stage");
+    var g = document.getElementById("unit-edges-g");
+    var lg = document.getElementById("unit-labels-g");
+    var svg = document.getElementById("unit-svg");
+    var lSvg = document.getElementById("unit-labels-svg");
+    if (!stage || !g || !u || !svg) return;
+
+    var sRect = stage.getBoundingClientRect();
+    if (sRect.width < 10 || sRect.height < 10) return;
+    var sc = scale || 1;
+    var pos = {};
+    var maxBot = 300, maxRight = 760;
+
+    for (var i = 0; i < u.nodes.length; i++) {
+      var el = document.getElementById("un-" + u.nodes[i].id);
+      if (!el) continue;
+      var r = el.getBoundingClientRect();
+      var x = (r.left - sRect.left) / sc;
+      var y = (r.top - sRect.top) / sc;
+      var w = r.width / sc;
+      var h = r.height / sc;
+      pos[u.nodes[i].id] = { x: x, y: y, w: w, h: h };
+      if (y + h + 32 > maxBot) maxBot = y + h + 32;
+      if (x + w + 32 > maxRight) maxRight = x + w + 32;
+    }
+
+    var ns = "http://www.w3.org/2000/svg";
+    g.innerHTML = "";
+    if (lg) lg.innerHTML = "";
+
+    var skipArches = [];
+    var placedLabels = [];
+
+    for (var ei = 0; ei < u.edges.length; ei++) {
+      var e = u.edges[ei];
+      var p1 = pos[e.f], p2 = pos[e.t];
+      if (!p1 || !p2) continue;
+
+      var x1, y1, x2, y2, cx1, cy1, cx2, cy2, lx, ly;
+      var isSkip = false;
+      var dy = Math.abs((p2.y + p2.h / 2) - (p1.y + p1.h / 2));
+      var dx = Math.abs((p2.x + p2.w / 2) - (p1.x + p1.w / 2));
+
+      // Check if same-row edge skips over another node between p1 and p2
+      if (Math.abs(p1.y - p2.y) < 30) {
+        var rMinX = Math.min(p1.x, p2.x);
+        var rMaxX = Math.max(p1.x, p2.x);
+        for (var mk = 0; mk < u.nodes.length; mk++) {
+          var midId = u.nodes[mk].id;
+          if (midId === e.f || midId === e.t) continue;
+          var mp = pos[midId];
+          if (mp && Math.abs(mp.y - p1.y) < 30 && mp.x > rMinX && mp.x < rMaxX) {
+            isSkip = true;
+            break;
+          }
+        }
+      }
+
+      if (isSkip) {
+        var archY = Math.min(p1.y, p2.y) - 46;
+        x1 = p1.x + p1.w / 2;
+        y1 = p1.y;
+        x2 = p2.x + p2.w / 2;
+        y2 = p2.y - 2;
+        cx1 = x1; cy1 = archY; cx2 = x2; cy2 = archY;
+        lx = (x1 + x2) / 2;
+        ly = 0.25 * y1 + 0.75 * archY;
+        skipArches.push({ f: e.f, t: e.t, top: archY + 8 });
+      } else if (dy > dx * 0.72) {
+        var dn = p2.y > p1.y;
+        x1 = p1.x + p1.w / 2;
+        y1 = dn ? p1.y + p1.h : p1.y;
+        x2 = p2.x + p2.w / 2;
+        y2 = dn ? p2.y - 2 : p2.y + p2.h + 2;
+        var my = (y1 + y2) / 2;
+        cx1 = x1; cy1 = my; cx2 = x2; cy2 = my;
+        lx = (x1 + x2) / 2;
+        ly = my;
+      } else {
+        var rt = p2.x >= p1.x;
+        x1 = rt ? p1.x + p1.w : p1.x;
+        y1 = p1.y + p1.h / 2;
+        x2 = rt ? p2.x - 2 : p2.x + p2.w + 2;
+        y2 = p2.y + p2.h / 2;
+        var mx = (x1 + x2) / 2;
+        cx1 = mx; cy1 = y1; cx2 = mx; cy2 = y2;
+        lx = mx;
+        ly = (y1 + y2) / 2;
+      }
+
+      var ek = KIND_TAG[e.k] ? e.k : "flow";
+      var col = KIND_TAG[ek].col;
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("d", "M " + x1 + " " + y1 + " C " + cx1 + " " + cy1 + ", " + cx2 + " " + cy2 + ", " + x2 + " " + y2);
+      path.setAttribute("stroke", col);
+      path.setAttribute("stroke-width", "2.2");
+      if (ek === "feedback") path.setAttribute("stroke-dasharray", "6,4");
+      path.setAttribute("marker-end", "url(#arr-" + ek + ")");
+      path.setAttribute("class", "edge-path");
+      path.setAttribute("data-f", e.f);
+      path.setAttribute("data-t", e.t);
+      g.appendChild(path);
+
+      if (e.lbl && lg) {
+        var lGrp = document.createElementNS(ns, "g");
+        lGrp.setAttribute("class", "edge-lbl-group");
+        lGrp.setAttribute("data-f", e.f);
+        lGrp.setAttribute("data-t", e.t);
+
+        var tx = document.createElementNS(ns, "text");
+        tx.setAttribute("fill", col);
+        tx.setAttribute("class", "edge-lbl");
+        tx.textContent = e.lbl;
+        lGrp.appendChild(tx);
+        lg.appendChild(lGrp);
+
+        var bw = estimateLabelWidth(e.lbl);
+        try {
+          var measured = tx.getComputedTextLength();
+          if (measured && isFinite(measured) && measured > 4) {
+            bw = Math.max(40, Math.ceil(measured) + 14);
+          }
+        } catch (err) {
+          /* Keep fallback width estimate */
+        }
+
+        var bh = 20;
+        var tries = [0, -24, 24, -48, 48];
+        var finalY = ly;
+        for (var ti = 0; ti < tries.length; ti++) {
+          var cyTest = ly + tries[ti];
+          var collide = false;
+          for (var pi = 0; pi < placedLabels.length; pi++) {
+            var pl = placedLabels[pi];
+            if (Math.abs(lx - pl.cx) < (bw + pl.w) / 2 + 6 && Math.abs(cyTest - pl.cy) < (bh + pl.h) / 2 + 4) {
+              collide = true;
+              break;
+            }
+          }
+          if (!collide) {
+            finalY = cyTest;
+            break;
+          }
+        }
+        placedLabels.push({ cx: lx, cy: finalY, w: bw, h: bh });
+
+        var bg = document.createElementNS(ns, "rect");
+        bg.setAttribute("x", lx - bw / 2);
+        bg.setAttribute("y", finalY - bh / 2);
+        bg.setAttribute("width", bw);
+        bg.setAttribute("height", bh);
+        bg.setAttribute("rx", "6");
+        bg.setAttribute("ry", "6");
+        bg.setAttribute("class", "edge-lbl-bg");
+        lGrp.insertBefore(bg, tx);
+
+        tx.setAttribute("x", lx);
+        tx.setAttribute("y", finalY);
+      }
+    }
+
+    /* Dynamically fit dashed group frames around rendered DOM rects & enclosed skip arches */
+    if (u.groups) {
+      for (var gi = 0; gi < u.groups.length; gi++) {
+        var gr = u.groups[gi];
+        var fEl = document.getElementById("ug-" + gi);
+        if (!fEl || !gr.nodes || !gr.nodes.length) continue;
+        var minX = Infinity, minY = Infinity, mX = -Infinity, mY = -Infinity;
+        var nodeMap = {};
+        for (var gn = 0; gn < gr.nodes.length; gn++) {
+          nodeMap[gr.nodes[gn]] = true;
+          var bp = pos[gr.nodes[gn]];
+          if (!bp) continue;
+          if (bp.x < minX) minX = bp.x;
+          if (bp.y < minY) minY = bp.y;
+          if (bp.x + bp.w > mX) mX = bp.x + bp.w;
+          if (bp.y + bp.h > mY) mY = bp.y + bp.h;
+        }
+        for (var si = 0; si < skipArches.length; si++) {
+          var sa = skipArches[si];
+          if (nodeMap[sa.f] && nodeMap[sa.t] && sa.top < minY) {
+            minY = sa.top;
+          }
+        }
+        if (minX !== Infinity) {
+          var fx = minX - 14, fy = minY - 24, fw = (mX - minX) + 28, fh = (mY - minY) + 38;
+          fEl.style.left = fx + "px";
+          fEl.style.top = fy + "px";
+          fEl.style.width = fw + "px";
+          fEl.style.height = fh + "px";
+          if (fx + fw + 24 > maxRight) maxRight = fx + fw + 24;
+          if (fy + fh + 24 > maxBot) maxBot = fy + fh + 24;
+        }
+      }
+    }
+
+    STAGE_W = Math.ceil(maxRight);
+    STAGE_H = Math.ceil(maxBot);
+    stage.style.width = STAGE_W + "px";
+    stage.style.height = STAGE_H + "px";
+    svg.setAttribute("width", STAGE_W);
+    svg.setAttribute("height", STAGE_H);
+    svg.setAttribute("viewBox", "0 0 " + STAGE_W + " " + STAGE_H);
+    if (lSvg) {
+      lSvg.setAttribute("width", STAGE_W);
+      lSvg.setAttribute("height", STAGE_H);
+      lSvg.setAttribute("viewBox", "0 0 " + STAGE_W + " " + STAGE_H);
+    }
+
+    applyNodeFocus(u);
+
+    if (autoFitPending) {
+      autoFitPending = false;
+      fitCanvas();
+    }
+  }
+
+  function applyNodeFocus(u) {
+    var connected = {};
+    connected[focusedNodeId] = true;
+    var hasEdge = false;
+    var edges = document.querySelectorAll("#unit-edges-g .edge-path");
+    var lbls = document.querySelectorAll("#unit-labels-g .edge-lbl-group");
+    var i, ef, et, lit;
+    for (i = 0; i < edges.length; i++) {
+      ef = edges[i].getAttribute("data-f");
+      et = edges[i].getAttribute("data-t");
+      lit = !dimActive || ef === focusedNodeId || et === focusedNodeId;
+      if (ef === focusedNodeId || et === focusedNodeId) {
+        connected[ef] = true;
+        connected[et] = true;
+        hasEdge = true;
+      }
+      edges[i].classList.toggle("lit", dimActive && lit);
+      edges[i].classList.toggle("dim", dimActive && !lit);
+    }
+    for (i = 0; i < lbls.length; i++) {
+      ef = lbls[i].getAttribute("data-f");
+      et = lbls[i].getAttribute("data-t");
+      lit = !dimActive || ef === focusedNodeId || et === focusedNodeId;
+      lbls[i].classList.toggle("dim", dimActive && !lit);
+    }
+    for (var k = 0; k < u.nodes.length; k++) {
+      var nid = u.nodes[k].id;
+      var el = document.getElementById("un-" + nid);
+      if (!el) continue;
+      el.classList.toggle("selected", nid === focusedNodeId);
+      el.classList.toggle("dim", dimActive && hasEdge && !connected[nid]);
+    }
+  }
+
+  function renderDetailPanel(u, nid) {
+    var dp = document.getElementById("detail-panel");
+    var n = getNode(u, nid);
+    if (!n) {
+      dp.innerHTML = "<div class='sub-note'>點選左側圖表中的任意節點以檢視詳細重點。</div>";
+      return;
+    }
+    var km = KIND_TAG[n.k] || KIND_TAG.flow;
+    var ptsHtml = "";
+    for (var i = 0; i < n.pts.length; i++) {
+      ptsHtml += "<li>" + n.pts[i] + "</li>";
+    }
+
+    var upDownHtml = "";
+    var links = [];
+    for (var ei = 0; ei < u.edges.length; ei++) {
+      var e = u.edges[ei];
+      if (e.t === n.id) {
+        var pn = getNode(u, e.f);
+        if (pn) links.push({ dir: "上游", node: pn });
+      }
+      if (e.f === n.id) {
+        var nn = getNode(u, e.t);
+        if (nn) links.push({ dir: "下游", node: nn });
+      }
+    }
+    if (links.length) {
+      upDownHtml = "<div><p class='dp-section-lbl'>上下游關聯節點</p><div class='jump-row' id='dp-links'></div></div>";
+    }
+
+    var qList = getQuizForNode(u.id, n.id);
+    var quizWrapHtml = qList.length
+      ? "<div><p class='dp-section-lbl'>對應國考題（" + qList.length + " 題）</p><div id='dp-quizzes'></div></div>"
+      : "";
+
+    var noteKey = u.id + "::" + n.id;
+    var savedNote = state.notes[noteKey] || "";
+
+    dp.innerHTML =
+      "<div class='dp-head'><div>" +
+        "<span class='tag " + km.cls + "'>" + km.lbl + "</span>" +
+        "<h3>" + escHtml(n.title) + "</h3>" +
+        "<div class='dp-src'>U" + u.num + "・" + escHtml(n.src) + "</div>" +
+      "</div>" +
+      "<button type='button' id='dp-close-btn' class='btn btn-sm mobile-detail-btn' aria-label='關閉'>✕</button></div>" +
+      "<ul class='dp-pts'>" + ptsHtml + "</ul>" +
+      "<div class='trap-box'><strong>易錯提示：</strong>" + n.trap + "</div>" +
+      upDownHtml +
+      quizWrapHtml +
+      "<div><p class='dp-section-lbl'>個人筆記／問家教（自動儲存）</p>" +
+      "<textarea id='dp-note-ta' class='dp-textarea' placeholder='在這裡記下不熟的地方或想問家教的題目…'>" + escHtml(savedNote) + "</textarea></div>";
+
+    var cb = document.getElementById("dp-close-btn");
+    if (cb) {
+      if (window.innerWidth <= 1120) cb.style.display = "inline-flex";
+      cb.addEventListener("click", closeMobileDrawers);
+    }
+
+    var lkBox = document.getElementById("dp-links");
+    if (lkBox) {
+      for (var li = 0; li < links.length; li++) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-jump";
+        btn.textContent = links[li].dir + "：" + links[li].node.title;
+        (function (tid) {
+          btn.addEventListener("click", function () {
+            focusedNodeId = tid;
+            dimActive = true;
+            applyNodeFocus(u);
+            renderDetailPanel(u, tid);
+          });
+        })(links[li].node.id);
+        lkBox.appendChild(btn);
+      }
+    }
+
+    var qBox = document.getElementById("dp-quizzes");
+    if (qBox) {
+      for (var qi = 0; qi < qList.length; qi++) {
+        qBox.appendChild(buildQuizCard(qList[qi], true));
+      }
+    }
+
+    var ta = document.getElementById("dp-note-ta");
+    if (ta) {
+      ta.addEventListener("input", function () {
+        var val = ta.value;
+        if (val.trim()) state.notes[noteKey] = val;
+        else delete state.notes[noteKey];
+        saveState();
+      });
+    }
+  }
+
+  /* --------------------------------------------------------------
+   * 9. Shared Quiz Card Builder & Tab 4: Quiz Page
+   * -------------------------------------------------------------- */
+  var LETTERS = ["A", "B", "C", "D"];
+
+  function buildQuizCard(q, compact) {
+    var picked = state.quizAns[q.id] || null;
+    var isVerify = q.status === "verify";
+
+    var card = document.createElement("div");
+    card.className = compact ? "mini-quiz" : ("quiz-card" + (isVerify ? " verify-card" : ""));
+
+    card.setAttribute("data-qid", q.id);
+
+    var uObj = getUnit(q.u);
+    var statusTag = "";
+    if (isVerify) {
+      statusTag = "<span class='tag t-warn'>⚠ 待核對原卷</span>";
+    } else if (picked) {
+      statusTag = picked === q.ans ? "<span class='tag t-act'>✓ 答對</span>" : "<span class='tag t-inh'>✕ 答錯（正答 " + q.ans + "）</span>";
+    }
+
+    var meta = document.createElement("div");
+    meta.className = compact ? "" : "quiz-meta";
+    meta.innerHTML = "<div style='display:flex;gap:6px;align-items:center;flex-wrap:wrap;'>" +
+      "<span class='tag t-gray mono'>" + escHtml(q.id) + "</span>" +
+      (compact ? "" : "<span class='tag t-flow'>U" + uObj.num + " " + escHtml(uObj.name) + "</span>") +
+      statusTag + "</div>";
+
+    if (!compact) {
+      var jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.className = "chip-jump";
+      jumpBtn.textContent = "→ 跳回 U" + uObj.num;
+      jumpBtn.addEventListener("click", function () {
+        switchTab("map");
+        selectUnit(q.u, q.n);
+      });
+      meta.appendChild(jumpBtn);
+    }
+
+    var qp = document.createElement("div");
+    qp.className = compact ? "mini-quiz-q" : "quiz-q";
+    qp.textContent = q.q;
+
+    var optsWrap = document.createElement("div");
+    if (!compact) optsWrap.className = "quiz-opts";
+
+    for (var i = 0; i < q.opts.length; i++) {
+      var letter = LETTERS[i];
+      var ob = document.createElement("button");
+      ob.type = "button";
+      ob.className = "opt-btn";
+      if (picked) {
+        if (isVerify) {
+          if (picked === letter) ob.classList.add("verify-sel");
+        } else {
+          if (letter === q.ans) ob.classList.add("right");
+          else if (picked === letter) ob.classList.add("wrong");
+        }
+      }
+      ob.textContent = letter + ". " + q.opts[i];
+      (function (lt) {
+        ob.addEventListener("click", function () {
+          state.quizAns[q.id] = lt;
+          saveState();
+          if (compact) {
+            renderDetailPanel(getUnit(curUnitId), focusedNodeId);
+          } else {
+            renderQuizPage();
+          }
+        });
+      })(letter);
+      optsWrap.appendChild(ob);
+    }
+
+    card.appendChild(meta);
+    card.appendChild(qp);
+    card.appendChild(optsWrap);
+
+    if (picked) {
+      var ex = document.createElement("div");
+      ex.className = "q-exp";
+      ex.innerHTML = (isVerify ? "<strong>⚠ 待核對提示：</strong>" : "<strong>關鍵解析：</strong>") + escHtml(q.exp);
+      card.appendChild(ex);
+    }
+    return card;
+  }
+
+  function initQuizUnitFilter() {
+    var sel = document.getElementById("q-unit-filter");
+    sel.innerHTML = "<option value='all'>全部單元</option>";
+    for (var i = 0; i < UNITS.length; i++) {
+      var cnt = 0;
+      for (var k = 0; k < QUIZ_BANK.length; k++) {
+        if (QUIZ_BANK[k].u === UNITS[i].id) cnt++;
+      }
+      if (cnt > 0) {
+        var op = document.createElement("option");
+        op.value = UNITS[i].id;
+        op.textContent = "U" + UNITS[i].num + " " + UNITS[i].name + " (" + cnt + ")";
+        sel.appendChild(op);
+      }
+    }
+  }
+
+  function renderQuizPage() {
+    var uf = document.getElementById("q-unit-filter").value;
+    var sf = document.getElementById("q-st-filter").value;
+
+    var answered = 0, correct = 0, wrong = 0, verifyCnt = 0;
+    for (var i = 0; i < QUIZ_BANK.length; i++) {
+      var q = QUIZ_BANK[i];
+      if (q.status === "verify") { verifyCnt++; continue; }
+      var a = state.quizAns[q.id];
+      if (a) {
+        answered++;
+        if (a === q.ans) correct++;
+        else wrong++;
+      }
+    }
+    document.getElementById("q-score-line").textContent =
+      "已答 " + answered + "/" + (QUIZ_BANK.length - verifyCnt) + " 題（不含 " + verifyCnt + " 題待核對原卷）｜答對 " + correct + "｜答錯 " + wrong;
+
+    var list = document.getElementById("quiz-list");
+    list.innerHTML = "";
+    var shown = 0;
+    for (var j = 0; j < QUIZ_BANK.length; j++) {
+      var q2 = QUIZ_BANK[j];
+      if (uf !== "all" && q2.u !== uf) continue;
+      var p = state.quizAns[q2.id];
+      if (sf === "unanswered" && p) continue;
+      if (sf === "wrong" && (q2.status === "verify" || !p || p === q2.ans)) continue;
+      if (sf === "verify" && q2.status !== "verify") continue;
+      shown++;
+      list.appendChild(buildQuizCard(q2, false));
+    }
+    if (!shown) {
+      list.innerHTML = "<div class='panel-card'><p class='sub-note'>目前篩選條件下沒有符合的題目。</p></div>";
+    }
+  }
+
+  /* --------------------------------------------------------------
+   * 10. Render Tab 3: Comparison Tables & Low-Yield Appendix
+   * -------------------------------------------------------------- */
+  function renderTable() {
+    var tabs = document.getElementById("table-tabs");
+    tabs.innerHTML = "";
+    var cur = TABLES[0];
+    for (var i = 0; i < TABLES.length; i++) {
+      var tb = TABLES[i];
+      if (tb.id === curTableId) cur = tb;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-btn" + (tb.id === curTableId ? " active" : "");
+      btn.textContent = tb.title;
+      (function (tid) {
+        btn.addEventListener("click", function () {
+          curTableId = tid;
+          renderTable();
+        });
+      })(tb.id);
+      tabs.appendChild(btn);
+    }
+
+    var box = document.getElementById("table-render-box");
+    var html = "<div class='table-wrap'><table class='cmp-tbl'><thead><tr>";
+    for (var c = 0; c < cur.cols.length; c++) html += "<th>" + cur.cols[c] + "</th>";
+    html += "</tr></thead><tbody>";
+    for (var r = 0; r < cur.rows.length; r++) {
+      html += "<tr>";
+      for (var cc = 0; cc < cur.rows[r].length; cc++) html += "<td>" + cur.rows[r][cc] + "</td>";
+      html += "</tr>";
+    }
+    html += "</tbody></table></div>";
+
+    html += "<details class='low-box'><summary>考前別背降階附錄（點開檢視低投報率細節）</summary><ul>" +
+      "<li><strong>RRF 分子量：</strong>Mr 20,300（記住與 EF-G 一起回收核糖體即可）。</li>" +
+      "<li><strong>GAL 基因染色體位置：</strong>無須硬背羅馬數字 II / IV / XII / XIII / XVI。</li>" +
+      "<li><strong>apoB 分子量：</strong>513,000 / 250,000（記住 <strong>apoB-100 肝 vs apoB-48 小腸</strong>即可）。</li>" +
+      "<li><strong>科學史年份：</strong>只留 Jacob &amp; Monod (1960)、Thomson (1998)、Gurdon (1962) / Yamanaka (2006) / 諾貝爾 (2012)。</li>" +
+      "<li><strong>MB_28.3 p.98–99：</strong>老師原頁已標註「這題很重要，考試不會考」之人類 HOX 疾病總表與沙利竇邁（HOXA11/D11）。</li>" +
+      "</ul></details>";
+    box.innerHTML = html;
+  }
+
+  /* --------------------------------------------------------------
+   * 11. Render Tab 5: Errata Table, Stage Progress & Notes Export
+   * -------------------------------------------------------------- */
+  function renderErrataPage() {
+    var pg = document.getElementById("progress-grid");
+    pg.innerHTML = "";
+    for (var i = 0; i < STAGES.length; i++) {
+      var st = STAGES[i], tot = 0, dn = 0;
+      for (var u = 0; u < UNITS.length; u++) {
+        if (UNITS[u].stage === st.id) {
+          tot++;
+          if (state.mastered[UNITS[u].id]) dn++;
+        }
+      }
+      var pct = tot ? Math.round((dn / tot) * 100) : 0;
+      var bx = document.createElement("div");
+      bx.className = "prog-box";
+      bx.innerHTML = "<div class='prog-box-top'><span>" + st.name + "</span><span class='mono'>" + dn + "/" + tot + "</span></div>" +
+        "<div class='prog-bar'><div class='prog-fill' style='width:" + pct + "%;'></div></div>";
+      pg.appendChild(bx);
+    }
+
+    var rTot = RED_LIST.length, rDn = 0;
+    for (var r = 0; r < rTot; r++) if (state.redMastered[RED_LIST[r].id]) rDn++;
+    var rBx = document.createElement("div");
+    rBx.className = "prog-box";
+    rBx.innerHTML = "<div class='prog-box-top'><span>紅燈與易混淆詞對</span><span class='mono'>" + rDn + "/" + rTot + "</span></div>" +
+      "<div class='prog-bar'><div class='prog-fill' style='width:" + Math.round((rDn / rTot) * 100) + "%;background:var(--warn);'></div></div>";
+    pg.appendChild(rBx);
+
+    var eb = document.getElementById("errata-table-box"); if(!eb){} else {
+    var eHtml = "<table class='cmp-tbl'><thead><tr><th>修訂／勘誤項目</th><th>狀態</th><th>最終定案說明</th></tr></thead><tbody>";
+    for (var ei = 0; ei < ERRATA_ROWS.length; ei++) {
+      var rw = ERRATA_ROWS[ei];
+      var cls = rw[1] === "待核對原卷" ? "t-warn" : "t-act";
+      eHtml += "<tr><td><strong>" + escHtml(rw[0]) + "</strong></td><td><span class='tag " + cls + "'>" + escHtml(rw[1]) + "</span></td><td>" + escHtml(rw[2]) + "</td></tr>";
+    }
+    eHtml += "</tbody></table>";
+    eb.innerHTML = eHtml; }
+
+    var nb = document.getElementById("tutor-notes-box");
+    var keys = Object.keys(state.notes);
+    if (!keys.length) {
+      nb.innerHTML = "<p class='sub-note'>尚未填寫任何節點筆記。你可以直接在「② 19 單元因果圖」右側面板的筆記欄輸入提問，內容會自動彙整到這裡。</p>";
+    } else {
+      nb.innerHTML = "";
+      for (var ki = 0; ki < keys.length; ki++) {
+        var pts = keys[ki].split("::");
+        var uo = getUnit(pts[0]);
+        var no = getNode(uo, pts[1]);
+        var ni = document.createElement("div");
+        ni.className = "note-dump-item";
+        ni.innerHTML = "<strong>U" + uo.num + " " + escHtml(uo.name) + "｜" + escHtml(no ? no.title : pts[1]) + "</strong>" +
+          "<div>" + escHtml(state.notes[keys[ki]]).replace(/\n/g, "<br>") + "</div>";
+        nb.appendChild(ni);
+      }
+    }
+  }
+
+  /* --------------------------------------------------------------
+   * 12. Global Search, Unified Tab Switching & Modal
+   * -------------------------------------------------------------- */
+  function switchTab(tab) {
+    curTab = tab;
+    var bs = document.querySelectorAll(".tab-btn");
+    for (var i = 0; i < bs.length; i++) {
+      var isA = bs[i].getAttribute("data-tab") === tab;
+      bs[i].classList.toggle("active", isA);
+      bs[i].setAttribute("aria-selected", isA ? "true" : "false");
+    }
+    document.getElementById("view-skeleton").classList.toggle("active", tab === "skeleton");
+    document.getElementById("view-map").classList.toggle("active", tab === "map");
+    document.getElementById("view-tables").classList.toggle("active", tab === "tables");
+    document.getElementById("view-quiz").classList.toggle("active", tab === "quiz");
+    document.getElementById("view-errata").classList.toggle("active", tab === "errata");
+
+    if (tab === "map") {
+      autoFitPending = true;
+      scheduleDrawEdges(getUnit(curUnitId));
+    }
+    if (tab === "tables") renderTable();
+    if (tab === "quiz") renderQuizPage();
+    if (tab === "errata") renderErrataPage();
+  }
+
+  function closeMobileDrawers() {
+    document.getElementById("unit-sidebar").classList.remove("open");
+    document.getElementById("detail-panel").classList.remove("open");
+    document.getElementById("backdrop").classList.remove("open");
+  }
+
+  function openConfirmModal(title, desc, onOk) {
+    curModalAction = onOk;
+    document.getElementById("cm-title").textContent = title;
+    document.getElementById("cm-desc").textContent = desc;
+    document.getElementById("confirm-modal").classList.add("open");
+  }
+
+  function closeConfirmModal() {
+    curModalAction = null;
+    document.getElementById("confirm-modal").classList.remove("open");
+  }
+
+  function runGlobalSearch(raw) {
+    var dd = document.getElementById("search-dropdown");
+    var q = raw.trim().toLowerCase();
+    if (!q) {
+      dd.classList.remove("open");
+      dd.innerHTML = "";
+      return;
+    }
+
+    var hits = [];
+    for (var i = 0; i < UNITS.length; i++) {
+      var u = UNITS[i];
+      for (var k = 0; k < u.nodes.length; k++) {
+        var n = u.nodes[k];
+        var hay = (n.title + " " + n.brief + " " + n.pts.join(" ") + " " + n.trap).toLowerCase();
+        if (hay.indexOf(q) !== -1) {
+          hits.push({ lbl: "U" + u.num + "｜" + n.title, sub: "因果節點・" + u.name, type: "node", u: u.id, n: n.id });
+        }
+      }
+    }
+    for (var r = 0; r < RED_LIST.length; r++) {
+      if ((RED_LIST[r].title + " " + RED_LIST[r].body).toLowerCase().indexOf(q) !== -1) {
+        hits.push({ lbl: RED_LIST[r].title.replace(/<[^>]+>/g, ""), sub: "紅燈清單", type: "red" });
+      }
+    }
+    for (var t = 0; t < TABLES.length; t++) {
+      var tbStr = TABLES[t].title + " " + JSON.stringify(TABLES[t].rows);
+      if (tbStr.toLowerCase().indexOf(q) !== -1) {
+        hits.push({ lbl: TABLES[t].title, sub: "跨章速記總表", type: "table", tid: TABLES[t].id });
+      }
+    }
+    for (var qi = 0; qi < QUIZ_BANK.length; qi++) {
+      var qz = QUIZ_BANK[qi];
+      if ((qz.id + " " + qz.q + " " + qz.opts.join(" ")).toLowerCase().indexOf(q) !== -1) {
+        hits.push({ lbl: qz.id + "｜" + qz.q.slice(0, 32) + "…", sub: "國考題庫", type: "quiz", u: qz.u, qid: qz.id });
+      }
+    }
+
+    dd.innerHTML = "";
+    if (!hits.length) {
+      dd.innerHTML = "<div class='search-item' style='cursor:default;color:var(--text-soft);'>找不到符合「" + escHtml(raw) + "」的內容</div>";
+    } else {
+      var lim = Math.min(hits.length, 16);
+      for (var hi = 0; hi < lim; hi++) {
+        var h = hits[hi];
+        var bt = document.createElement("button");
+        bt.type = "button";
+        bt.className = "search-item";
+        bt.innerHTML = escHtml(h.lbl) + "<small>" + escHtml(h.sub) + "</small>";
+        (function (item) {
+          bt.addEventListener("click", function () {
+            dd.classList.remove("open");
+            if (item.type === "node") {
+              switchTab("map");
+              selectUnit(item.u, item.n);
+            } else if (item.type === "red") {
+              curRedFilter = "all";
+              switchTab("skeleton");
+              renderRedList();
+            } else if (item.type === "table") {
+              curTableId = item.tid;
+              switchTab("tables");
+            } else if (item.type === "quiz") {
+              document.getElementById("q-unit-filter").value = item.u;
+              document.getElementById("q-st-filter").value = "all";
+              switchTab("quiz");
+              var hit = document.querySelector('#quiz-list [data-qid="' + item.qid + '"]');
+              if (hit) {
+                hit.classList.add("search-hit");
+                setTimeout(function () { hit.scrollIntoView({ block: "start" }); }, 50);
+              }
+            }
+          });
+        })(h);
+        dd.appendChild(bt);
+      }
+    }
+    dd.classList.add("open");
+  }
+
+  /* --------------------------------------------------------------
+   * 13. Events & Pan/Zoom Interactions
+   * -------------------------------------------------------------- */
+  function copyTextSafe(txt) {
+    var wrap = document.getElementById("copy-fallback-wrap");
+    var ta = document.getElementById("copy-fallback-ta");
+    var msg = document.getElementById("copy-status-msg");
+    wrap.style.display = "block";
+    ta.value = txt;
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, txt.length);
+      ok = document.execCommand("copy");
+    } catch (e) {
+      ok = false;
+    }
+    if (ok) {
+      msg.style.color = "var(--act)";
+      msg.textContent = "已複製到剪貼簿（同時保留於下方文字框方便檢視）。";
+    } else {
+      msg.style.color = "var(--warn)";
+      msg.textContent = "瀏覽器限制自動複製，請手動全選下方文字框複製。";
+    }
+  }
+
+  function bindEvents() {
+    var tbs = document.querySelectorAll(".tab-btn");
+    for (var i = 0; i < tbs.length; i++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          switchTab(btn.getAttribute("data-tab"));
+        });
+      })(tbs[i]);
+    }
+
+    document.getElementById("theme-btn").addEventListener("click", function () {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+      if (curTab === "map") scheduleDrawEdges(getUnit(curUnitId));
+    });
+
+    var gs = document.getElementById("global-search");
+    gs.addEventListener("input", function () { runGlobalSearch(gs.value); });
+    gs.addEventListener("focus", function () { if (gs.value.trim()) runGlobalSearch(gs.value); });
+    document.addEventListener("click", function (ev) {
+      if (!ev.target.closest || !ev.target.closest(".search-wrap")) {
+        document.getElementById("search-dropdown").classList.remove("open");
+      }
+    });
+
+    var rps = document.querySelectorAll("[data-rfilter]");
+    for (var ri = 0; ri < rps.length; ri++) {
+      (function (pb) {
+        pb.addEventListener("click", function () {
+          curRedFilter = pb.getAttribute("data-rfilter");
+          var all = document.querySelectorAll("[data-rfilter]");
+          for (var x = 0; x < all.length; x++) all[x].classList.remove("active");
+          pb.classList.add("active");
+          renderRedList();
+        });
+      })(rps[ri]);
+    }
+
+    document.getElementById("unit-master-btn").addEventListener("click", function () {
+      state.mastered[curUnitId] = !state.mastered[curUnitId];
+      saveState();
+      updateTopStats();
+      selectUnit(curUnitId, focusedNodeId);
+    });
+
+    document.getElementById("open-sidebar-btn").addEventListener("click", function () {
+      document.getElementById("unit-sidebar").classList.add("open");
+      document.getElementById("backdrop").classList.add("open");
+    });
+    document.getElementById("open-detail-btn").addEventListener("click", function () {
+      document.getElementById("detail-panel").classList.add("open");
+      document.getElementById("backdrop").classList.add("open");
+    });
+    document.getElementById("backdrop").addEventListener("click", closeMobileDrawers);
+
+    document.getElementById("zoom-in-btn").addEventListener("click", function () {
+      scale = Math.min(1.8, scale + 0.12);
+      applyTransform();
+      scheduleDrawEdges(getUnit(curUnitId));
+    });
+    document.getElementById("zoom-out-btn").addEventListener("click", function () {
+      scale = Math.max(0.4, scale - 0.12);
+      applyTransform();
+      scheduleDrawEdges(getUnit(curUnitId));
+    });
+    document.getElementById("zoom-fit-btn").addEventListener("click", function () {
+      fitCanvas({ type: "click" });
+      scheduleDrawEdges(getUnit(curUnitId));
+    });
+
+    /* Mouse & Touch Pan on Viewport */
+    var vp = document.getElementById("canvas-viewport");
+    vp.addEventListener("mousedown", function (ev) {
+      if (ev.target.closest && ev.target.closest(".node-card")) return;
+      dragActive = true;
+      dragMoved = false;
+      dragStartX = ev.clientX;
+      dragStartY = ev.clientY;
+      dragPanX = panX;
+      dragPanY = panY;
+      vp.classList.add("dragging");
+    });
+    window.addEventListener("mousemove", function (ev) {
+      if (!dragActive) return;
+      if (Math.abs(ev.clientX - dragStartX) > 5 || Math.abs(ev.clientY - dragStartY) > 5) {
+        dragMoved = true;
+      }
+      panX = dragPanX + (ev.clientX - dragStartX);
+      panY = dragPanY + (ev.clientY - dragStartY);
+      applyTransform();
+    });
+    window.addEventListener("mouseup", function () {
+      dragActive = false;
+      vp.classList.remove("dragging");
+    });
+    vp.addEventListener("click", function (ev) {
+      if (dragMoved) { dragMoved = false; return; }
+      if (ev.target.closest && ev.target.closest(".node-card")) return;
+      dimActive = false;
+      applyNodeFocus(getUnit(curUnitId));
+    });
+
+    vp.addEventListener("touchstart", function (ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      dragActive = true;
+      dragMoved = false;
+      dragStartX = ev.touches[0].clientX;
+      dragStartY = ev.touches[0].clientY;
+      dragPanX = panX;
+      dragPanY = panY;
+    }, { passive: true });
+    vp.addEventListener("touchmove", function (ev) {
+      if (!dragActive || !ev.touches || ev.touches.length !== 1) return;
+      if (Math.abs(ev.touches[0].clientX - dragStartX) > 5 || Math.abs(ev.touches[0].clientY - dragStartY) > 5) {
+        dragMoved = true;
+      }
+      panX = dragPanX + (ev.touches[0].clientX - dragStartX);
+      panY = dragPanY + (ev.touches[0].clientY - dragStartY);
+      applyTransform();
+    }, { passive: true });
+    vp.addEventListener("touchend", function () { dragActive = false; }, { passive: true });
+
+    /* Quiz Filters & Reset */
+    document.getElementById("q-unit-filter").addEventListener("change", renderQuizPage);
+    document.getElementById("q-st-filter").addEventListener("change", renderQuizPage);
+    document.getElementById("q-clear-all").addEventListener("click", function () {
+      var cnt = Object.keys(state.quizAns).length;
+      openConfirmModal(
+        "確認重置刷題紀錄",
+        "確定要清除全部 " + cnt + " 筆作答紀錄嗎？此動作無法復原。",
+        function () {
+          state.quizAns = {};
+          saveState();
+          document.getElementById("q-st-filter").value = "all";
+          renderQuizPage();
+        }
+      );
+    });
+
+    /* Notes Copy / JSON Export / Full Reset */
+    document.getElementById("copy-notes-btn").addEventListener("click", function () {
+      var lines = ["【生化 Ch27–Ch28 最終修訂版 個人筆記彙整】"];
+      var keys = Object.keys(state.notes);
+      if (!keys.length) {
+        lines.push("\n（目前尚未填寫節點筆記）");
+      } else {
+        for (var i = 0; i < keys.length; i++) {
+          var pts = keys[i].split("::");
+          var u = getUnit(pts[0]);
+          var nd = getNode(u, pts[1]);
+          lines.push("\nU" + u.num + " " + u.name + "｜" + (nd ? nd.title : pts[1]) + "\n" + state.notes[keys[i]]);
+        }
+      }
+      copyTextSafe(lines.join("\n"));
+    });
+
+    document.getElementById("export-json-btn").addEventListener("click", function () {
+      var jsonTxt = JSON.stringify(state, null, 2);
+      copyTextSafe(jsonTxt);
+    });
+
+    document.getElementById("reset-state-btn").addEventListener("click", function () {
+      var uCnt = 0, rCnt = 0;
+      for (var uk in state.mastered) if (state.mastered[uk]) uCnt++;
+      for (var rk in state.redMastered) if (state.redMastered[rk]) rCnt++;
+      var nCnt = Object.keys(state.notes).length;
+      var qCnt = Object.keys(state.quizAns).length;
+      openConfirmModal(
+        "確認清除全部紀錄",
+        "將永久清除：已掌握單元 " + uCnt + " 個、已掌握紅燈 " + rCnt + " 條、個人筆記 " + nCnt + " 則、刷題紀錄 " + qCnt + " 筆。",
+        function () {
+          state.mastered = {};
+          state.redMastered = {};
+          state.notes = {};
+          state.quizAns = {};
+          saveState();
+          updateTopStats();
+          renderRedList();
+          selectUnit(curUnitId, focusedNodeId);
+          renderQuizPage();
+          renderErrataPage();
+        }
+      );
+    });
+
+    document.getElementById("cm-cancel").addEventListener("click", closeConfirmModal);
+    document.getElementById("cm-ok").addEventListener("click", function () {
+      var fn = curModalAction;
+      closeConfirmModal();
+      if (typeof fn === "function") fn();
+    });
+    document.getElementById("confirm-modal").addEventListener("click", function (ev) {
+      if (ev.target === this) closeConfirmModal();
+    });
+
+    if (window.ResizeObserver) {
+      roCanvas = new window.ResizeObserver(function () {
+        if (curTab === "map") scheduleDrawEdges(getUnit(curUnitId));
+      });
+      var stEl = document.getElementById("canvas-stage");
+      if (stEl) roCanvas.observe(stEl);
+    }
+    var lastW = window.innerWidth;
+    window.addEventListener("resize", function () {
+      var widthChanged = window.innerWidth !== lastW; lastW = window.innerWidth;
+      var cb = document.getElementById("dp-close-btn");
+      if (cb) cb.style.display = window.innerWidth <= 1120 ? "inline-flex" : "none";
+      if (curTab === "map") {
+        if (widthChanged) autoFitPending = true;
+        scheduleDrawEdges(getUnit(curUnitId));
+      }
+    });
+  }
+
+  function initApp() {
+    applyTheme();
+    updateTopStats();
+    renderEngines();
+    renderRedList();
+    initQuizUnitFilter();
+    bindEvents();
+    selectUnit("u1", "u1_1"); switchTab("skeleton");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+/* ===== 備份與還原（下載／複製／選檔匯入／貼上匯入） ===== */
+(function(){
+  var FILE_NAME = "biochem_ch27_28_backup.json";
+  var msg = document.getElementById("bk-msg");
+  var ta = document.getElementById("bk-ta");
+  function say(t, ok){ msg.textContent = t; msg.style.color = ok === false ? "#dc2626" : "#047857"; }
+  function jsonText(){ return JSON.stringify(state, null, 2); }
+  document.getElementById("bk-download").addEventListener("click", function(){
+    try{
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([jsonText()], {type:"application/json"}));
+      a.download = FILE_NAME; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      say("已下載備份檔。若 iPad 沒反應，改用「複製 JSON」。");
+    }catch(e){ say("下載失敗，請改用「複製 JSON」。", false); }
+  });
+  document.getElementById("bk-copy").addEventListener("click", function(){
+    var t = jsonText();
+    ta.value = t; ta.style.display = "block"; ta.readOnly = true;
+    document.getElementById("bk-paste-row").style.display = "none";
+    function fallback(){ ta.focus(); ta.select(); say("自動複製被瀏覽器擋下，請長按全選複製下方文字框。", false); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function(){ say("已複製備份 JSON，可貼到備忘錄保存。"); }, fallback);
+    } else fallback();
+  });
+  function doImport(text){
+    var d;
+    try{ d = JSON.parse(text); }catch(e){ say("JSON 格式錯誤，匯入取消，目前進度未更動。", false); return; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) { say("這不是有效的備份 JSON，匯入取消。", false); return; }
+    if (!window.confirm("匯入會覆蓋目前的進度與筆記，確定要匯入嗎？")) { say("已取消匯入。"); return; }
+    state = { theme: d.theme === 'dark' ? 'dark' : 'light', mastered: d.mastered || {}, redMastered: d.redMastered || {}, notes: d.notes || {}, quizAns: d.quizAns || {} }; saveState(); applyTheme(); updateTopStats(); renderRedList(); selectUnit(curUnitId, focusedNodeId); renderQuizPage(); renderErrataPage();
+    say("匯入完成，進度與筆記已還原。");
+  }
+  document.getElementById("bk-import-file-btn").addEventListener("click", function(){
+    document.getElementById("bk-import-file").click();
+  });
+  document.getElementById("bk-import-file").addEventListener("change", function(ev){
+    var f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){ doImport(String(r.result || "")); };
+    r.onerror = function(){ say("讀檔失敗，請改用貼上匯入。", false); };
+    r.readAsText(f);
+  });
+  document.getElementById("bk-import-paste-btn").addEventListener("click", function(){
+    ta.value = ""; ta.readOnly = false; ta.style.display = "block";
+    document.getElementById("bk-paste-row").style.display = "flex";
+    ta.focus(); say("把備份 JSON 貼進文字框，再按確認匯入。");
+  });
+  document.getElementById("bk-import-confirm").addEventListener("click", function(){ doImport(ta.value); });
+})();
+})();
+
+
+
+</script>
+</body>
+</html>

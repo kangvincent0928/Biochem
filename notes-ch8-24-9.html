@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生化段考因果圖｜Ch8・Ch24・Ch9</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--alt:#f1f4f9;--line:#dfe4ee;--text:#1b2437;--muted:#5d6980;--pri:#2f5fe0;--ok:#0d8a5f;--err:#c93b3b;--warnbg:#fff8e6;--warn:#c97a00;--f:#2f5fe0;--a:#0d8a5f;--i:#d0453f;--w:#c97a00;--s:#6b7590;--surface-alt:var(--alt);--text-muted:var(--muted)}
+html.dark{--bg:#10141f;--card:#191f2e;--alt:#222a3c;--line:#323c52;--text:#e7ebf5;--muted:#a3aec6;--pri:#7ea0ff;--ok:#44c795;--err:#ff7b7b;--warnbg:#332a14;--warn:#f0b443;--f:#7ea0ff;--a:#44c795;--i:#ff7b7b;--w:#f0b443;--s:#a3aec6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 18px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}h1{font-size:1.2rem;margin:0 auto 0 0}
+input,select,textarea,button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+button{cursor:pointer}button:focus-visible{outline:2px solid var(--pri)}
+.btn.primary,button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.searchwrap{position:relative}#search{width:260px;max-width:70vw}
+#hits{position:absolute;right:0;top:110%;width:min(420px,90vw);max-height:60vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;z-index:20;display:none}
+#hits button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:.9rem}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tab{display:none;padding:18px;max-width:1200px;margin:0 auto}.tab.active{display:block}
+#tab-map{max-width:none;padding:0}#tab-map.active{display:grid;grid-template-columns:250px minmax(0,1fr) 340px;align-items:start}
+aside{padding:12px;border-right:1px solid var(--line);position:sticky;top:0;max-height:100vh;overflow:auto}
+aside h4{margin:14px 4px 6px;font-size:.85rem;color:var(--muted)}
+aside button{display:flex;gap:8px;width:100%;text-align:left;border-color:transparent;background:transparent;font-size:.93rem;padding:6px 8px}
+aside button.on{background:var(--pri);color:#fff}aside .dot{margin-left:auto}
+main.center{padding:16px;min-width:0}
+.uhead{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.uhead h2{margin:0 auto 0 0;font-size:1.3rem}
+.sub{color:var(--muted);margin:4px 0 10px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+#canvas{position:relative;margin:0 auto}#canvas svg{position:absolute;inset:0;overflow:visible}
+.node{position:absolute;text-align:left;border:1.5px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:10px 12px;line-height:1.45;z-index:2}
+.node b{display:block;font-size:1.02rem}.node span{display:block;color:var(--muted);font-size:.93rem}
+.node.sel{box-shadow:0 0 0 3px var(--pri)}.node.hidden b,.node.hidden span{visibility:hidden}
+.node.hidden::after{content:"？ 先猜再點開";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+.s{--c:var(--s)}.f{--c:var(--f)}.a{--c:var(--a)}.i{--c:var(--i)}.w{--c:var(--w)}
+.elabel{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:0 8px;font-size:.78rem;white-space:nowrap;z-index:3}
+.legend{font-size:.82rem;color:var(--muted);margin-top:6px}
+#panel{padding:16px;border-left:1px solid var(--line);position:sticky;top:0;max-height:100vh;overflow:auto}
+#panel h3{margin:0 0 4px}#panel ul{padding-left:20px}
+.warn{background:var(--warnbg);border-left:5px solid var(--warn);border-radius:8px;padding:8px 12px;margin:10px 0}
+.chip{font-size:.85rem;margin:0 6px 6px 0}
+textarea{width:100%;min-height:90px}
+.qcard,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:8px}.opts button{text-align:left}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opts button.bad{border-color:var(--err);background:color-mix(in srgb,var(--err) 18%,var(--card))}
+.why{margin-top:8px;color:var(--muted)}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.93rem}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:var(--alt)}
+li.flash,tr.flash{outline:3px solid var(--warn)}code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.stat-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.stat-box{border:1px solid var(--line);border-radius:8px;padding:4px 12px;background:var(--card)}.stat-box .label{font-size:.75rem;color:var(--muted)}.stat-box .val{font-weight:700}
+.gel-bar-wrap{position:relative;background:#1e293b;border-radius:8px;padding:4px 10px;height:44px;margin-top:8px}.gel-band{position:absolute;bottom:6px;width:26px;height:7px;background:#5eead4;border-radius:3px;transition:left .3s}
+@media(max-width:1100px){#tab-map.active{display:block}aside{position:static;max-height:220px;border-right:0;border-bottom:1px solid var(--line)}#panel{position:static;max-height:none;border-left:0}}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-top:12px}summary{cursor:pointer;font-weight:700}details details{background:var(--alt)}.callout{border-left:4px solid var(--pri);padding:6px 10px;margin:8px 0;background:var(--alt)}
+
+/* 縮小版因果圖 */
+.node{padding:7px 9px;border-top-width:4px;border-radius:10px;line-height:1.35;touch-action:manipulation}
+.node b{font-size:.92rem}.node span{font-size:.81rem}
+.node.hidden::after{font-size:.8rem}.elabel{font-size:.72rem;padding:0 6px}
+.scroll{padding:14px}#sheetClose{display:none}
+@media(max-width:700px){
+ header{padding:8px 10px}h1{font-size:1rem}
+ nav{flex-wrap:nowrap;overflow-x:auto;margin-top:6px}nav button{flex:none;font-size:.88rem}
+ #tab-map aside{display:flex;gap:6px;max-height:none;overflow-x:auto;padding:6px 8px}
+ #tab-map aside h4{display:none}#tab-map aside button{flex:none;width:auto;font-size:.85rem;border-color:var(--line)}
+ main.center{padding:10px 8px}.uhead h2{font-size:1.05rem;flex-basis:100%}.uhead button{font-size:.85rem}
+ .scroll{padding:8px 6px}
+ .node{padding:5px 5px;overflow-wrap:anywhere}.node b{font-size:.8rem}.node span{font-size:.72rem}
+ .node.hidden::after{content:"？";font-size:1.1rem}
+ .elabel{font-size:.66rem;padding:0 4px}
+ #panel.open{position:fixed;left:0;right:0;top:auto;bottom:0;max-height:52vh;overflow:auto;background:var(--card);border-top:2px solid var(--pri);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px #0004;z-index:15}
+ #panel.open #sheetClose{display:block;float:right}
+}
+
+#baseModal{display:none;position:fixed;inset:0;background:#0008;z-index:50;align-items:center;justify-content:center;padding:16px}
+#baseModal.open{display:flex}
+#baseModal .box{background:var(--card);color:inherit;border-radius:14px;max-width:860px;width:100%;max-height:88vh;overflow:auto;padding:18px}
+#baseModal table{width:100%;border-collapse:collapse}
+#baseModal th,#baseModal td{border:1px solid var(--line);padding:8px;text-align:left}
+#baseModal .hl{background:#ffe58a;color:#111;padding:0 4px;border-radius:4px;font-weight:700}
+#baseModal .bl{color:#2563eb;font-weight:700}
+#baseModal .rd{color:#dc2626;font-weight:700}
+.baseBtn{margin:8px 0;padding:8px 14px;border-radius:10px;cursor:pointer}
+</style></head><body>
+<header><div class="top"><span style="display:inline-block;width:38px;height:38px;border-radius:10px;overflow:hidden;vertical-align:middle;margin-right:8px"><img src="data:image/png;base64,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" alt="logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></span><h1 style="display:inline-block;vertical-align:middle">生化段考因果圖｜Ch8・Ch24・Ch9</h1><span id="prog"></span>
+<div class="searchwrap"><input id="search" type="search" placeholder="搜尋：端粒、ligase、PAM…" aria-label="全域搜尋"><div id="hits"></div></div><button type="button" id="darkBtn">深色</button></div>
+<nav><button type="button" data-t="map" class="on">① 因果圖（18 單元）</button><button type="button" data-t="tables">② 比較表</button><button type="button" data-t="tools">③ 互動工具</button><button type="button" data-t="quiz">④ 題庫（41 題）</button><button type="button" data-t="notes">⑤ 對照表・備份</button><button type="button" data-t="full">⑥ 完整筆記</button></nav></header>
+<div id="tab-map" class="tab active"><aside id="side"></aside><main class="center"><div class="uhead"><h2 id="utitle"></h2><button type="button" id="recallBtn">遮住結果自己推</button><button type="button" id="doneBtn"></button></div><div class="sub" id="usub"></div>
+<div class="scroll" id="scroll"><div id="canvas"></div></div><div class="legend">方塊上緣顏色：灰＝起點／背景，藍＝過程，綠＝結果，紅＝限制或相對的一邊，橘＝易錯例外。沒有連線的方塊是並列補充。點方塊看細節。</div>
+<h3>做完圖，馬上考自己</h3><div id="uquiz"></div></main>
+<div id="panel"><button type="button" id="sheetClose" aria-label="關閉重點">✕</button><div id="detail"></div><p><small id="unoteLbl">這個節點的筆記（自動儲存）</small></p><textarea id="unote"></textarea></div></div>
+<div id="tab-tables" class="tab">
+      <div class="card">
+        <h2>表 1｜RNA 類型與功能分類表</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>大類</th><th>子類</th><th>長度／位置</th><th>核心功能</th></tr></thead>
+          <tbody>
+            <tr><td>編碼 RNA</td><td>mRNA</td><td>依蛋白質而定<br /><small>（100 aa 至少需 300 nt 編碼區）</small></td><td>原核可 mono/polycistronic；真核多 monocistronic</td></tr>
+            <tr><td>Housekeeping ncRNA</td><td>tRNA</td><td>~75–90 nt</td><td>轉譯時搬運胺基酸，以 anticodon 辨認 codon</td></tr>
+            <tr><td>Housekeeping ncRNA</td><td>rRNA</td><td>核糖體組成</td><td>核糖體結構與催化（peptidyl transferase）</td></tr>
+            <tr><td>Small regulatory ncRNA<br /><small>（依講義分類圖；不少教科書列為 housekeeping）</small></td><td>snoRNA</td><td>核仁</td><td>引導 rRNA 化學修飾</td></tr>
+            <tr><td>Small regulatory ncRNA<br /><small>（依講義分類圖；不少教科書列為 housekeeping）</small></td><td>snRNA</td><td>細胞核</td><td>mRNA 剪接（splicing）</td></tr>
+            <tr><td>Regulatory ncRNA</td><td>lncRNA</td><td>≥200 nt</td><td>染色體架構與基因表現調控</td></tr>
+            <tr><td>Regulatory ncRNA</td><td><strong>miRNA</strong></td><td>19–22 nt</td><td>多為<strong>內源</strong>髮夾前驅物；與 mRNA <strong>不完全互補</strong> → 主要抑制轉譯（也會促進降解）</td></tr>
+            <tr><td>Regulatory ncRNA</td><td><strong>siRNA</strong></td><td>small（&lt;200 nt）</td><td>典型來自<strong>外源</strong> dsRNA（如病毒）；與目標<strong>完全互補</strong> → 切斷 mRNA</td></tr>
+            <tr><td>Regulatory ncRNA</td><td>piRNA</td><td>生殖細胞</td><td><strong>PIWI-interacting RNA</strong>；抑制跳躍基因</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 2｜DNA A-form / B-form / Z-form 幾何參數表</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>參數</th><th>A form</th><th>B form</th><th>Z form</th></tr></thead>
+          <tbody>
+            <tr><td>旋向 / 直徑</td><td>右手 / ~26 Å</td><td>右手 / ~20 Å</td><td>左手 / ~18 Å</td></tr>
+            <tr><td>bp/turn / rise / tilt</td><td>11 / 2.6 Å / 20°</td><td>10.5 / 3.4 Å / 6°</td><td>12 / 3.7 Å / 7°</td></tr>
+            <tr><td>糖褶皺 / 糖苷鍵</td><td>C-3' endo / Anti</td><td>C-2' endo / Anti</td><td>Py C-2' endo (Anti)；Pu C-3' endo (Syn)</td></tr>
+            <tr><td>出現條件</td><td>低水活性（脫水）環境；RNA 雙股與 RNA–DNA 雜合體傾向 A 型</td><td>生理水溶液（細胞內主要型態）</td><td>嘌呤／嘧啶交替序列（如 CG 重複）；高鹽、C5 甲基化或負超螺旋有利</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 3｜核苷酸 ε₂₆₀ 消光係數與鹼基對 C1'–C1' 間距表</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>項目</th><th>數值</th><th>說明</th></tr></thead>
+          <tbody>
+            <tr><td>ε₂₆₀ (M⁻¹cm⁻¹)</td><td>AMP 15,400 / GMP 11,700 / UMP 9,900 / dTMP 9,200 / CMP 7,500</td><td>260 nm 監測雙股堆疊減色／變性增色</td></tr>
+            <tr><td>A=T vs G≡C</td><td>A=T <strong>11.1 Å</strong> vs G≡C <strong>10.8 Å</strong></td><td><strong>兩股糖環 C1'–C1' 間距（鹼基對寬度），非氫鍵鍵長（氫鍵約 2.8–3.0 Å）</strong></td></tr>
+            <tr><td>A=T 氫鍵鍵長（2 條）</td><td>2.8 Å / 3.0 Å</td><td>依序為 N6–H···O4、N1···H–N3</td></tr>
+            <tr><td>G≡C 氫鍵鍵長（3 條）</td><td>2.9 Å / 3.0 Å / 2.9 Å</td><td>依序為 O6···H–N4、N1–H···N3、N2–H···O2</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 4｜Table 24-1、Table 24-2 與人類基因體組成總表</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>噬菌體 (24-1)</th><th>DNA (bp)</th><th>長度 (nm)</th><th>顆粒長軸 (nm)</th><th>反推 nm/bp</th></tr></thead>
+          <tbody>
+            <tr><td>ΦX174</td><td>5,386</td><td>1,939</td><td>25</td><td><strong>0.36 nm/bp (3.6 Å/bp)</strong></td></tr>
+            <tr><td>T7</td><td>39,936</td><td>14,377</td><td>78</td><td>0.36 nm/bp</td></tr>
+            <tr><td>λ (lambda)</td><td>48,502</td><td>17,460</td><td>190</td><td>0.36 nm/bp</td></tr>
+            <tr><td>T4</td><td>168,889</td><td>60,800</td><td>210</td><td>0.36 nm/bp</td></tr>
+          </tbody>
+        </table></div>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>物種 (24-2)</th><th>總 DNA (bp)</th><th>染色體數（2n，另註者除外）</th><th>蛋白質編碼基因約數</th></tr></thead>
+          <tbody>
+            <tr><td><em>E. coli</em> K12</td><td>4,641,652</td><td>1</td><td>4,494</td></tr>
+            <tr><td>酵母 <em>S. cerevisiae</em></td><td>12,157,105</td><td><strong>16（n=16；二倍體 2n=32）</strong></td><td>6,600</td></tr>
+            <tr><td>線蟲 <em>C. elegans</em></td><td>100,286,401</td><td><strong>12（雌雄同體 XX）；11（雄 XO）</strong></td><td>20,191</td></tr>
+            <tr><td>阿拉伯芥</td><td>119,667,750</td><td>10</td><td>27,655</td></tr>
+            <tr><td>果蠅 <em>D. melanogaster</em></td><td>143,726,002</td><td><strong>8（2n）[原簡報／課本誤印 18]</strong></td><td>13,931</td></tr>
+            <tr><td>水稻</td><td>375,049,285</td><td>24</td><td>37,849</td></tr>
+            <tr><td>小鼠</td><td>2,730,871,774</td><td>40</td><td>22,480</td></tr>
+            <tr><td>人類</td><td>3,096,649,726</td><td>46</td><td>20,454（含功能性 RNA &gt;43,000）</td></tr>
+          </tbody>
+        </table></div>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>人類基因體組成 (Ch9.3)</th><th>比例明細</th></tr></thead>
+          <tbody>
+            <tr><td>DNA 序列類型（合計 99.7%）</td><td>LINEs 20.4%、SINEs 13.1%、LTR retrotransposons 8.3%、DNA transposons 2.9% [轉位子小計 44.7%]、Introns 25.9%、其他獨特序列 11.6%、長重複序列 8%、區段重複 5%、SSRs 3%、蛋白質編碼基因 1.5%</td></tr>
+            <tr><td>蛋白質功能比例（合計 100.0%）</td><td>Unknown 37.4%、Enzymes 16.2%、Nucleic acid binding 9.8%、TFs 7.0%、Receptors 5.2%、Misc 4.5%、Regulation 4.1%、Transport 3.4%、Cytoskeleton 3%、Extracellular 3%、Signaling 2.7%、Membrane 2.4%、Immune 1.3%</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 5｜Topoisomerases 分類表（Table 24-4）</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>Type</th><th>機制</th><th>家族</th><th>分布域</th><th>共價中間體</th><th>功能與 ATP</th></tr></thead>
+          <tbody>
+            <tr><td>IA</td><td>Strand passage</td><td>Topo I/III, Reverse gyrase</td><td>細菌/真核 (Reverse: 古/細)</td><td><strong>5'-phosphotyrosyl</strong></td><td>鬆開 (−)；Reverse 耗 ATP 導 (+)</td></tr>
+            <tr><td>IB</td><td>Swivelase</td><td>Topo IB（真核主要 Topo I）</td><td>少數細菌、全部真核</td><td><strong style="color:var(--err);">3'-phosphotyrosyl（留 5'-OH）</strong></td><td>鬆開 (+/−)，免 ATP</td></tr>
+            <tr><td>IC</td><td>Swivelase</td><td>Topo V</td><td>古菌 <em>Methanopyrus</em></td><td><strong style="color:var(--err);">3'-phosphotyrosyl（留 5'-OH）</strong></td><td>鬆開 (+/−)</td></tr>
+            <tr><td>IIA</td><td>Strand passage</td><td>Gyrase, Topo IIα/IIβ, Topo IV</td><td>古/細/真核</td><td><strong>5'-phosphotyrosyl</strong></td><td>Gyrase 導 (−)；真核 IIα 耗 2 ATP 鬆 (+/−)</td></tr>
+            <tr><td>IIB</td><td>Strand passage</td><td>Topo VI</td><td>古/細/部分真核</td><td><strong>5'-phosphotyrosyl</strong></td><td>植物、藻類、原生生物</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 6｜Histones 性質表（Table 24-5）</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>Histone</th><th>分子量 (Da)</th><th>胺基酸數</th><th>Lys (%)</th><th>Arg (%)</th><th>角色備註</th></tr></thead>
+          <tbody>
+            <tr><td>H1</td><td>21,130</td><td>223</td><td>29.5</td><td>11.3</td><td>Linker histone：結合 linker DNA，不屬於八聚體核心</td></tr>
+            <tr><td>H2A</td><td>13,960</td><td>129</td><td>10.9</td><td>19.3</td><td>核心；與 H2B 組成二聚體，在 (H3–H4)₂ 之後加入</td></tr>
+            <tr><td>H2B</td><td>13,774</td><td>125</td><td>16.0</td><td>16.4</td><td>核心；與 H2A 成對，八聚體含兩組二聚體</td></tr>
+            <tr><td>H3</td><td>15,273</td><td>135</td><td>19.6</td><td>13.3</td><td>核心；與 H4 成 (H3–H4)₂ 四聚體，最先組裝；序列高度保守</td></tr>
+            <tr><td>H4</td><td>11,236</td><td>102</td><td>10.8</td><td>13.7</td><td>核心；與 H3 最先組裝；序列高度保守</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 7｜Phosphoramidite vs PCR ＋ 三大定序技術比較表</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>比較項</th><th>Phosphoramidite</th><th>PCR</th></tr></thead>
+          <tbody>
+            <tr><td>方向 / 模板</td><td><strong>3'→5'</strong> / 無模板、無酵素</td><td><strong>5'→3'</strong> / 需模板與 Taq 聚合酶</td></tr>
+            <tr><td>關鍵步驟 / 產物</td><td>5'-O-DMT → 酸去保護 5'-OH、I₂ 氧化 / 短 ssDNA</td><td>變性/黏合/延伸 / 長 dsDNA（第 3 圈起 amplicon）</td></tr>
+          </tbody>
+        </table></div>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>技術</th><th>化學／原理</th><th>讀長與錯誤率</th></tr></thead>
+          <tbody>
+            <tr><td>Automated Sanger</td><td>螢光 ddNTP (3'-H) 終止、毛細管電泳</td><td>~數千 nt；高準確度</td></tr>
+            <tr><td>Illumina（可逆終止子）</td><td><strong>現代主流 3'-O-azidomethyl</strong>（註：講義範例為 3'-O-allyl）</td><td>100–300 nt；誤差可低至 0.1%</td></tr>
+            <tr><td>SMRT (PacBio)</td><td>ZMW (70 nm) 固定單顆 φ29 聚合酶即時讀序</td><td>30–40 kb；單次 10–15%，靠 <strong>CCS/HiFi</strong> 共識</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 8｜8A 選殖載體 ＋ 8B 表現系統宿主 ＋ 8C 親和標籤（Table 9-3）</h2>
+        <h3>8A. 選殖載體比較表</h3>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>載體</th><th>插入大小</th><th>構型與元件</th><th>篩選／轉形</th></tr></thead>
+          <tbody>
+            <tr><td>Plasmid (pBR322)</td><td>&lt;15 kb</td><td>環狀 4,361 bp, ori, MCS</td><td>AmpR (PstI) / TetR (BamHI, SalI)；熱休克</td></tr>
+            <tr><td>BAC</td><td>100–300 kb</td><td>低拷貝 ori, F 質體 <em>par</em></td><td>CamR＋<strong>IPTG+X-gal 藍白篩（白重組）</strong></td></tr>
+            <tr><td>YAC</td><td>&gt;150 kb 穩 (&lt;100 易失)</td><td>線性 ARS/ori, CEN, TEL×2</td><td>雙篩 X &amp; Y；BamHI 線性化、EcoRI 雙臂</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>8B. 表現系統宿主比較表（4 種宿主完整版）</h3>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>宿主系統</th><th>成本與產量</th><th>摺疊與 PTM</th><th>主要優勢</th><th>主要缺點／限制</th><th>常見調控元件</th></tr></thead>
+          <tbody>
+            <tr><td><strong><em>E. coli</em>（細菌）</strong></td><td>極低／極高</td><td>無真核 PTM、易錯摺</td><td>生長快、便宜、遺傳操作成熟</td><td>易形成 inclusion bodies、無醣基化</td><td>lac operon / T7 (pET+DE3)+IPTG</td></tr>
+            <tr><td><strong>酵母（Yeast）</strong></td><td>低／中高</td><td>基本摺疊與部分 PTM（醣基化）</td><td>低成本真核宿主</td><td>醣型與哺乳類不同、部分蛋白表現較難</td><td>真核啟動子／穿梭載體</td></tr>
+            <tr><td><strong>昆蟲細胞／桿狀病毒</strong></td><td>中高／高</td><td>複雜 PTM 佳</td><td>適合大蛋白與複合體</td><td>需病毒重組操作（時間較長）</td><td>Bacmid 替換 p10 / polyhedrin</td></tr>
+            <tr><td><strong>哺乳類培養細胞</strong></td><td>極昂貴／低～中</td><td>正確人類樣 PTM</td><td>可瞬時或永久表現、功能最真實</td><td>成本高、操作與維持條件嚴格</td><td>工程化病毒載體／CMV 等</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>8C. 常用蛋白親和標籤表（Table 9-3）</h3>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>標籤</th><th>分子量 (kDa)</th><th>固定化配體</th><th>備註</th></tr></thead>
+          <tbody>
+            <tr><td>Protein A</td><td>59</td><td>Fc of IgG</td><td>TAP 第一次抓捕</td></tr>
+            <tr><td>(His)₆</td><td>0.8</td><td>Ni²⁺</td><td>極小、不干擾摺疊</td></tr>
+            <tr><td>GST</td><td>26</td><td>Glutathione (GSH)</td><td>GSH = <strong>γ-Glu-Cys-Gly</strong> 異肽鍵</td></tr>
+            <tr><td>MBP</td><td>41</td><td>Maltose</td><td>提升溶解度</td></tr>
+            <tr><td>β-Galactosidase</td><td>116</td><td>TPEG</td><td>呈色／親和</td></tr>
+            <tr><td>Chitin-binding domain (CBD)</td><td>5.7</td><td>Chitin</td><td>—</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>表 9｜功能體學研究方法表（Table 9-4）</h2>
+        <div class="table-wrap"><table class="searchable-table">
+          <thead><tr><th>線索</th><th>核心問題</th><th>應用方法</th></tr></thead>
+          <tbody>
+            <tr><td>Similarity</td><td>序列／motif 相似？</td><td>BLAST, Orthologs vs Paralogs, Synteny</td></tr>
+            <tr><td>Amount</td><td>何時／多少量？</td><td>RNA-Seq / scRNA-Seq；MS</td></tr>
+            <tr><td>Location</td><td>細胞內位置？</td><td>GFP（活細胞）；IF（固定死細胞）</td></tr>
+            <tr><td>Connection</td><td>跟誰結合？</td><td>IP、TAP (IgG→TEV→CaM→excess CaM/EGTA)、Y2H (Gal4p)</td></tr>
+            <tr><td>Importance</td><td>缺損後果？</td><td>CRISPR/Cas9（WT DSB+donor 亦可 HDR；nickase 降脫靶）</td></tr>
+            <tr><td>Network</td><td>參與相同過程基因？</td><td>高通量篩選（低 MOI 確保每細胞 ≤1 sgRNA）</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+<div id="tab-tools" class="tab"><div class="card">
+        <h2>4 個互動模擬與計算工具</h2>
+        <div class="grid-2">
+          <!-- Tool 1 -->
+          <div class="card" style="margin:0;background:var(--surface-alt);">
+            <h3>工具 1｜DNA 超螺旋拓撲計算機（整數 Lk）</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:0.82rem;">
+              <label>bp：<input type="number" id="scBp" value="2100" min="100" step="10" style="width:76px;" /></label>
+              <label>bp/turn：
+                <select id="scBpt">
+                  <option value="10.5" selected>10.5 (B-form 預設)</option>
+                  <option value="10.4">10.4</option>
+                </select>
+              </label>
+              <label>整數 Lk：<input type="number" id="scLk" value="198" step="1" style="width:70px;" /></label>
+            </div>
+            <div class="stat-row">
+              <div class="stat-box"><div class="label">Lk₀</div><div class="val" id="outLk0">200.00</div></div>
+              <div class="stat-box"><div class="label">Lk</div><div class="val" id="outLk">198</div></div>
+              <div class="stat-box"><div class="label">ΔLk</div><div class="val" id="outDlk">-2.00</div></div>
+              <div class="stat-box"><div class="label">σ</div><div class="val" id="outSig">-0.010</div></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">
+              <button type="button" class="btn" id="btnGyrase">細菌 Gyrase (−2)</button>
+              <button type="button" class="btn" id="btnNuc">核小體組裝 (−1)</button>
+              <button type="button" class="btn" id="btnTopoIA">Topo IA (+1，僅鬆負)</button>
+              <button type="button" class="btn" id="btnTopoIB">Topo IB (±1，正負皆鬆)</button>
+              <button type="button" class="btn" id="btnTopoII">真核 Topo II (±2 往 Lk₀)</button>
+            </div>
+            <div id="scMsg" style="font-size:0.79rem;margin-top:8px;color:var(--text-muted);font-weight:600;"></div>
+            <div class="gel-bar-wrap" title="電泳遷移示意：越靠右跑越快（超螺旋越緊密）">
+              <span style="color:#94A3B8;font-size:0.68rem;">慢 (nicked)</span>
+              <span style="color:#94A3B8;font-size:0.68rem;float:right;">快 (超螺旋)</span>
+              <div class="gel-band" id="gelBand" style="left:30%;"></div>
+            </div>
+          </div>
+
+          <!-- Tool 2 -->
+          <div class="card" style="margin:0;background:var(--surface-alt);">
+            <h3>工具 2｜PCR 引子設計模擬器（Worked Example 8-2）</h3>
+            <p style="font-size:0.78rem;margin:0 0 6px;"><code>5'-TGGTAGGCCGAT [1,000 bp] TAGCTAAGAATCTTTCTCAGAA-3'</code></p>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;">
+              <label>左端上股（目標起點 5'→3'）：<input type="text" id="pcrLeft" value="GTAGGC" class="mono" style="width:100%;" /></label>
+              <label>右端上股（目標終點前 5'→3'）：<input type="text" id="pcrRight" value="AATCTT" class="mono" style="width:100%;" /></label>
+            </div>
+            <div id="pcrErr" style="color:var(--err);font-size:0.78rem;margin-top:4px;display:none;"></div>
+            <div style="margin-top:8px;font-size:0.84rem;">
+              <div>左引子：<code id="outPrimerL">5'-GTAGGC-3'</code></div>
+              <div>右引子：<code id="outPrimerR">5'-AAGATT-3'</code></div>
+            </div>
+          </div>
+
+          <!-- Tool 3 -->
+          <div class="card" style="margin:0;background:var(--surface-alt);">
+            <h3>工具 3｜Sanger 雙去氧定序凝膠判讀模擬器</h3>
+            <div style="display:flex;gap:6px;align-items:center;font-size:0.8rem;margin-bottom:6px;flex-wrap:wrap;">
+              <label>模板 (3'→5')：<input type="text" id="sangerTpl" value="CTAAGCTCGACT" class="mono" style="width:125px;" /></label>
+              <button type="button" class="btn" id="toggleSangerAns">顯示正解</button>
+            </div>
+            <svg id="sangerSvg" viewBox="0 0 240 165" style="width:100%;max-width:240px;display:block;margin:0 auto;background:#1E293B;border-radius:6px;"></svg>
+            <div style="text-align:center;font-size:0.8rem;margin-top:6px;">
+              短片段跑最快，由下往上讀 <code>5'→3'</code>：<code id="sangerOut" style="font-weight:700;">5'-GATTCGAGCTGA-3'</code>
+            </div>
+          </div>
+
+          <!-- Tool 4 -->
+          <div class="card" style="margin:0;background:var(--surface-alt);">
+            <h3>工具 4｜qPCR Cₜ 倍數與起始量計算機</h3>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;">
+              <label>樣本 A Cₜ：<input type="number" id="ctA" value="18" step="0.1" style="width:75px;" /></label>
+              <label>樣本 B Cₜ：<input type="number" id="ctB" value="22" step="0.1" style="width:75px;" /></label>
+              <label>擴增效率 (%)：<input type="number" id="ctEff" value="100" min="50" max="110" step="1" style="width:75px;" /></label>
+            </div>
+            <div class="stat-row">
+              <div class="stat-box"><div class="label">ΔCₜ (B−A)</div><div class="val" id="outDct">4.0</div></div>
+              <div class="stat-box"><div class="label">起始量倍數（較多者）</div><div class="val" id="outFold">16.0×</div></div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-muted);">提醒：Cₜ 越低代表起始模板越多，於指數期判讀。</div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+<div id="tab-quiz" class="tab"><select id="filter"><option value="all">全部章節</option><option>Ch8｜核苷酸與核酸</option><option>Ch24｜基因與染色體</option><option>Ch9｜DNA 資訊科技</option></select> <span id="score"></span> <button type="button" id="resetQ">清除作答</button><div id="allquiz"></div></div>
+<div id="tab-full" class="tab">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        
+        
+      </div>
+
+      <details open class="module-card" id="modA" open>
+        <summary><span><span class="badge b-ch8">模組 A</span> 核酸化學與結構決定穩定度（Ch8.1–8.2）</span></summary>
+        <div class="module-body">
+          <ul>
+            <li><strong>基因定義：</strong>one gene → polypeptide or structural/catalytic RNA。</li>
+            <li><strong>RNA 分類：</strong>mRNA（原核可 monocistronic/polycistronic；真核多 monocistronic）；housekeeping ncRNA（tRNA、rRNA）；regulatory ncRNA（lncRNA ≥200 nt；small ncRNA &lt;200 nt：miRNA 19–22 nt、snoRNA 核仁改 rRNA、siRNA、snRNA 核內剪接、piRNA <strong>PIWI-interacting RNA</strong>）。</li>
+            <li><strong>Nucleoside vs Nucleotide：</strong>無磷酸 vs 含磷酸；β-N-glycosyl 鍵接 C1'；核糖 C-2'/C-3' endo。</li>
+            <li><strong>身分碳原子：</strong><strong>嘌呤（N9 接糖）看 C6 與 C2</strong>（A: C6–NH₂, C2–H；G: C6=O, C2–NH₂）；<strong>嘧啶（N1 接糖）看 C4 與 C5</strong>（C: C4–NH₂, C5–H；U: C4=O, C5–H；T: C4=O, C5–CH₃）。講義手寫速記：嘌呤看 C6（A 胺基、G 酮基），嘧啶看 C4（C 胺基、U/T 酮基）。</li>
+            <li><strong>互變異構物：</strong><strong>G/T/U</strong> 為 lactam (keto) / lactim (enol)，pH 7.0 主為 <strong>lactam</strong>；<strong>A/C</strong> 為 amino / imino，pH 7.0 主為 <strong>amino</strong>。</li>
+            <li><strong>2'-OH 鹼性斷鏈：</strong>RNA 核糖含 2'-OH → 鹼性分子內親核攻擊生成 <strong>2',3'-cyclic monophosphate</strong> 斷鏈（直連 Ch9 cDNA 鹼去 mRNA）。</li>
+            <li><strong>配對、Chargaff 與 UV：</strong>Chargaff's rule（僅限 dsDNA）；UV 260 nm 吸收與增／減色效應；base stacking 與 tₘ（A=T-rich 先融解，RNA duplex tₘ 通常比 DNA 高 ≥20 °C）。</li>
+            <li><strong>特殊結構：</strong>Palindrome（兩股互補可形成 hairpin/cruciform）vs Mirror repeat（同股前後鏡像對稱、非互補，不可形成 hairpin）；Triplex/H-DNA（Hoogsteen 配對，C·G·C⁺ 需低 pH 質子化）、G-tetraplex（K⁺ 穩定端粒 <code>TTAGGG</code>）；RNA 允許 G–U 配對、UUCG hairpin、RNase P、Ribozymes。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details open class="module-card" id="modB">
+        <summary><span><span class="badge b-ch8">模組 B</span> DNA 損傷、甲基化與核苷酸其他功能（Ch8.3–8.4）</span></summary>
+        <div class="module-body">
+          <ul>
+            <li><strong>去胺（Deamination）：</strong>C→U 約 1/10⁷/24 h（~100 次/細胞/日），這是 <strong>DNA 用 T 不用 U</strong> 的核心理由；<strong>5-mC→T 為突變熱點</strong>（變成正常 DNA 鹼基 T，修復系統難辨哪一股出錯，易留 CpG 島 C→T 突變）；A→hypoxanthine、G→xanthine 速率為 C 的 1/100。</li>
+            <li><strong>去嘌呤（Depurination）：</strong>~1/10⁵/24 h（~10,000 次/細胞/日 → AP site）。</li>
+            <li><strong>誘發損傷：</strong>UV（CPD C5–C6、6-4 PP C6–C4 → kink）、游離輻射、HNO₂/亞硫酸鹽、烷化劑（DMS/DMNA/nitrogen mustard/SAM → O⁶-methylguanine）、氧化壓力（<strong>•OH 最毒</strong>，catalase/SOD 防禦）。</li>
+            <li><strong>酵素甲基化：</strong>SAM 統一供甲基；<em>E. coli</em> R-M 與 Dam methylase（5'-GATC-3'）；真核 ~5% C 在 CpG 對稱甲基化。</li>
+            <li><strong>ATP 水解標準自由能（必加負號）：</strong>磷酸酐鍵（α–β、β–γ）<strong>ΔG'° ≈ −30.5 kJ/mol</strong>；磷酸酯鍵（ribose–α）<strong>ΔG'° ≈ −14 kJ/mol</strong>。</li>
+            <li><strong>輔酶角色區分：</strong>CoA、<strong>NAD⁺/NADP⁺</strong>、FAD 的腺苷酸/ADP 是非催化「結合把手」；<strong>輔酶 B₁₂（5'-deoxyadenosylcobalamin）</strong>的 5'-deoxyadenosyl 直接鍵結鈷離子參與自由基重排催化（非單純結合把手），methylcobalamin 不含腺苷。<em>（講義 Fig 8-41 的通則是「腺苷不參與化學反應」，指結合把手；考這句時照講義答，B₁₂ 是需另外記的例外。）</em></li>
+            <li><strong>訊號核苷酸：</strong>cAMP、cGMP、ppGpp（細菌胺基酸飢餓抑 rRNA/tRNA）、胞外 ATP (P2X) 與 ADP (血小板 P2Y／Plavix)。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details open class="module-card" id="modC">
+        <summary><span><span class="badge b-ch24">模組 C</span> 基因體組成與染色體元件（Ch24.1 + Ch9.3）</span></summary>
+        <div class="module-body">
+          <ul>
+            <li><strong>病毒 RF / 質體 / mtDNA：</strong>區分 DNA 噬菌體 RF 與 Ch24 p.14 配圖 (+)ssRNA（VPg→RF→RI）；動物 mtDNA &lt;20 kb（人類 <strong>16,569 bp</strong>），植物 200–2,500 kb，每粒線體 2–10 拷貝，編碼 &lt;10% 粒線體蛋白。</li>
+            <li><strong>人類 DNA 長度算式：</strong>單倍體 <code>3.1×10⁹ × 3.4×10⁻¹⁰ m ≈ 1.054 m</code>（雙倍體 ~2 m）；成人全身 <code>× 10¹⁴ ≈ 2×10¹¹ km</code>。<small>（註：<strong>10¹⁴ 為課本估計值</strong>；現代估計約 3×10¹³ 個細胞且成熟紅血球無核。）</small></li>
+            <li><strong>人類基因體（講義）：</strong>約 3.1 Gb、約 20,000 個基因，分布在 24 種染色體（22 種體染色體＋X＋Y）；exon 約 1.5%，intron＋exon 最多約 30%。</li>
+            <li><strong>Intron/Exon 與重複序列：</strong>Ovalbumin 7,700 bp → 成熟 mRNA 1,872 nt；SSR/Satellite（&lt;10 bp、~3%）；Centromere（<strong>中節／著絲點</strong>；酵母 ~130 bp A=T-rich；高等真核 5–10 bp 串聯重複）；Telomere（人類 <strong>TTAGGG</strong>，單細胞真核 n＝20–100；哺乳類 n&gt;1,500）。</li>
+            <li><strong>ENCODE・變異・演化・混血：</strong>&gt;80% 轉錄或具染色質功能；SNP／Haplotype／Tag SNP；Outgroup（人類 Chr2 = 黑猩猩 2p+2q 融合；HAR1F 補償性突變）；連鎖分析（chr14 <em>S182</em>）；古人類混血：Neanderthal → <strong>非洲以外現代人 1.5%–2.1%</strong>；Denisovan → 大洋洲 ~5%；未知古人類 → Denisovan 0.5%–8%；Neanderthal → Denisovan &gt;0.5%。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details open class="module-card" id="modD">
+        <summary><span><span class="badge b-ch24">模組 D</span> DNA 超螺旋與拓撲異構酶（Ch24.2）</span></summary>
+        <div class="module-body">
+          <ul>
+            <li><strong>壓縮與雙域效應：</strong>正電離子（Mg²⁺/polyamines）中和＋超螺旋；轉錄／複製前方正超螺旋、後方負超螺旋。</li>
+            <li><strong>拓撲公式：</strong><code>Lk = Tw + Wr</code>、<code>Lk₀ = bp / 10.5</code>（<strong>限定「溶液中放鬆的 B-form DNA」，部分文獻用 10.4 bp/turn</strong>）、<code>ΔLk = Lk − Lk₀</code>、<code>σ = ΔLk / Lk₀</code>（細胞維持 −0.05 ~ −0.07）；須閉環或蛋白固定。</li>
+            <li><strong>構型與電泳：</strong>Plectonemic（溶液中，負超螺旋右手，軸長 ~40%）vs Solenoidal（蛋白結合，負超螺旋左手）。電泳：緊密超螺旋環狀跑最快，其餘依凝膠條件比較線性與 nicked 放鬆環狀。</li>
+            <li><strong>Topo 催化鍵結大雷：</strong><strong>Type IB（含真核主要 Topo I）與 IC → 3'-phosphotyrosyl（留 5'-OH）</strong>；<strong>Type IA 與 Type II（IIA/IIB）→ 5'-phosphotyrosyl（留 3'-OH）</strong>；真核 Type IIα 耗 2 ATP、N gate 入 / C gate 出、可解 catenane。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details open class="module-card" id="modE">
+        <summary><span><span class="badge b-ch24">模組 E</span> 染色質多層次組裝與細胞週期（Ch24.3）</span></summary>
+        <div class="module-body">
+          <ul>
+            <li><strong>核小體：</strong>Histone 八聚體（H2A/H2B/H3/H4 各 2；H3/H4 最保守；N 端尾巴修飾熱點）＋ <strong>146 bp</strong> 左手 solenoidal（含 linker 共 ~200 bp，H1 結合 linker）。</li>
+            <li><strong>組裝拓撲與順序：</strong>產生 1 結合負超螺旋＋1 未結合正超螺旋（ΔLk=0）→ 真核 Topo 放鬆正超螺旋 → <strong>淨 ΔLk = −1</strong>。順序：<strong>先 (H3–H4)₂ 四聚體，再兩組 H2A–H2B 二聚體</strong>。chaperones（複製後）vs exchange factors（非複製期）；AA/AT/TT 每 10 bp 週期利於彎折。</li>
+            <li><strong>高階與 SMC：</strong>Scaffold/loops（Topo II，化療藥 <strong>Etoposide</strong> 抑制）、Euchromatin vs Heterochromatin、TADs &amp; CTCF、lncRNAs、Chromosome territories；Cohesin（SMC1/3，後期由 <strong>separase</strong> 切開）vs Condensin（SMC2/4，導入正超螺旋、ATP 水解擠出 rosette）；原核 nucleoid（~500 動態拓撲環域＋histonelike proteins）。</li>
+          </ul>
+        </div>
+      </details>
+
+      <details open class="module-card" id="modF">
+        <summary><span><span class="badge b-ch9">模組 F</span> DNA 合成、定序、選殖、表現與功能體學（Ch8.3＋Ch9.1–9.2）</span></summary>
+        <div class="module-body">
+          <ul>
+            <li><strong>合成與 PCR：</strong>Phosphoramidite（3'→5'，5'-O-DMT → 酸去保護 5'-OH，I₂ 氧化）vs PCR（5'→3'，第 3 圈起出現精確 amplicon，20 圈 ~10⁶ / 30 圈 ~10⁹ 倍；Worked Example 8-2 引子；STR/CODIS 13→20 位點、amelogenin）。</li>
+            <li><strong>三大定序：</strong>Sanger（ddNTP 3'-H，下往上讀 5'→3' 互補股）；Illumina（<strong>現代主流 3'-O-azidomethyl</strong>，註 Lehninger 圖範例 3'-O-allyl；100–300 nt；誤差 0.1%）；SMRT（φ29 固定於 <strong>ZMW</strong> 底部；孔洞直徑 ~70 nm、深 ~100 nm，底部消逝場偵測高 ~20–30 nm、30–40 kb、單次誤差 10–15% 靠環狀重複讀取取得共識 <strong>CCS/HiFi</strong>）。</li>
+            <li><strong>選殖 5 步與 DNA Ligase：</strong>Type II 限制酶免 ATP 迴文內切；pBR322（4,361 bp；AmpR 含 PstI；TetR 含 BamHI/SalI）；cDNA 文庫（oligo-dT → RT → 鹼去 RNA → DNA pol I）；<strong>DNA Ligase：真核／T4 <code>ATP → AMP + PPᵢ</code>、細菌 <code>NAD⁺ → AMP + NMN</code>（經 Lys–AMP 與 5'-AppDNA）</strong>。</li>
+            <li><strong>載體：</strong>Transformation（&gt;15 kb 效率驟降）vs Electroporation；BAC（100–300 kb，`par`、CamR、<strong>IPTG 誘導＋X-gal 呈色藍白篩選</strong>，白為重組）；YAC（線性，ARS/ori、CEN、TEL×2，&gt;150 kb 穩）；PFGE（分離超大 DNA 片段）。</li>
+            <li><strong>4 種蛋白表現宿主：</strong>(1) <em>E. coli</em>（高產便宜但缺 PTM／易成 inclusion body；<strong>T7/pET/DE3 + IPTG</strong> 雙層調控）；(2) <strong>酵母 Yeast（低成本真核、能進行基本摺疊與部分 PTM 如醣基化，但醣型與哺乳類不同且部分蛋白表現較難）</strong>；(3) 昆蟲細胞／桿狀病毒 Baculovirus/Bacmid（替換 p10/polyhedrin，可做複雜 PTM、產量佳）；(4) 哺乳類培養細胞（正確人類樣 PTM、瞬時或永久表現，但極昂貴）。</li>
+            <li><strong>突變・標籤・功能體學：</strong>寡核苷酸突變常用 <strong>DpnI</strong> 去親代模板；<em>recA</em> K72R；融合蛋白去終止密碼子（TAA/TAG/TGA）；GST 結合 GSH（<strong>γ-Glu-Cys-Gly</strong>）。qPCR（C<sub>T</sub> 越低起始越多）。Table 9-4：BLAST/Orthologs/Paralogs/Synteny、RNA-Seq/MS、GFP/IF、IP/TAP（excess calmodulin / EGTA）/Y2H (Gal4p)、<strong>CRISPR（無 PAM 防自切；WT Cas9 DSB+donor 亦可 HDR；nickase 主降脫靶；低 MOI 篩選）</strong>。</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+<div id="tab-notes" class="tab"><div class="card">
+<h2>常考對照｜限制酶 Type I vs Type II</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Type I</th><th>Type II</th></tr></thead><tbody>
+<tr><td>辨識與切割位置</td><td>辨識後在遠處（~1,000 bp）隨機切</td><td>在辨識的迴文序列內切</td></tr>
+<tr><td>輔因子</td><td>耗 ATP＋SAM（甲基化）</td><td>不需 ATP（只需 Mg²⁺）</td></tr>
+<tr><td>用途</td><td>細菌防禦、修飾系統</td><td>選殖剪貼主力（黏端／鈍端）</td></tr>
+</tbody></table></div>
+<h2>常考對照｜雙股穩定度排序</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>熱穩定度（Tm）</th><th>鹼性化學穩定度</th></tr></thead><tbody>
+<tr><td>dsRNA</td><td>最高（同序列比 DNA 高 ~20°C 以上）</td><td>最低（2′-OH 攻擊骨架）</td></tr>
+<tr><td>DNA–RNA hybrid</td><td>居中</td><td>居中（RNA 股脆弱）</td></tr>
+<tr><td>dsDNA</td><td>最低</td><td>最高（無 2′-OH，鹼中穩定）</td></tr>
+</tbody></table></div>
+<p>口訣：熱穩定 dsRNA &gt; hybrid &gt; dsDNA；鹼穩定剛好反過來。</p>
+</div>
+<style>
+.bk-card{margin-top:14px;border:1px solid #bfdbfe;border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#eff6ff,#f0fdf4);color:#1e293b}
+.bk-card h3{margin:0 0 4px;font-size:17px}
+.bk-card p{margin:0 0 12px;font-size:13px;color:#475569;line-height:1.6}
+.bk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bk-btn{appearance:none;border:0;border-radius:12px;padding:12px 10px;font-size:15px;font-weight:700;cursor:pointer;background:#2563eb;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.bk-btn.alt{background:#fff;color:#1d4ed8;border:1.5px solid #93c5fd;box-shadow:none}
+.bk-btn:active{transform:scale(.98)}
+.bk-msg{margin-top:10px;font-size:13px;font-weight:700;color:#047857;min-height:18px}
+.bk-ta{width:100%;box-sizing:border-box;margin-top:10px;border:1.5px solid #93c5fd;border-radius:12px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:110px;background:#fff;color:#1e293b}
+.bk-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.bk-row .bk-btn{flex:1;min-width:140px}
+</style>
+<div class="bk-card" id="bk-card">
+<h3>💾 備份與還原（進度＋筆記）</h3>
+<p>筆記存在這台裝置的瀏覽器裡。換裝置或清瀏覽器資料前，先匯出備份；還原時選檔或貼上 JSON 即可。匯入會覆蓋目前進度。</p>
+<div class="bk-grid">
+<button type="button" class="bk-btn" id="bk-download">⬇ 匯出 JSON（下載）</button>
+<button type="button" class="bk-btn alt" id="bk-copy">📋 複製 JSON</button>
+<button type="button" class="bk-btn alt" id="bk-import-file-btn">📂 匯入 JSON（選檔）</button>
+<button type="button" class="bk-btn alt" id="bk-import-paste-btn">✏️ 匯入 JSON（貼上）</button>
+</div>
+<input type="file" id="bk-import-file" accept=".json,application/json" hidden>
+<textarea class="bk-ta" id="bk-ta" style="display:none" placeholder="把備份 JSON 整段貼在這裡"></textarea>
+<div class="bk-row" id="bk-paste-row" style="display:none"><button type="button" class="bk-btn" id="bk-import-confirm">確認匯入（覆蓋目前進度）</button></div>
+<div class="bk-msg" id="bk-msg"></div>
+</div>
+</div>
+<script>
+const UNITS=[{"stage": "Ch8｜核苷酸與核酸", "title": "核苷酸身分與互變異構", "sub": "先認出是哪個鹼基，再看它在 pH 7 長什麼樣子。", "nodes": [{"k": "a", "c": 1, "r": 0, "y": "s", "t": "核苷酸＝鹼基＋五碳糖＋磷酸", "s": "拿掉磷酸就是核苷", "d": ["鹼基以 β-N-glycosyl 鍵接在糖的 C1′。", "嘌呤用 N9 接糖，嘧啶用 N1 接糖。"], "w": ""}, {"k": "pu", "c": 0, "r": 1, "y": "f", "t": "嘌呤（雙環）", "s": "看 C6 和 C2", "d": ["A：C6 胺基、C2 是 H。", "G：C6 酮基、C2 胺基。", "講義速記：嘌呤看 C6（A 胺基、G 酮基）。"], "w": ""}, {"k": "py", "c": 2, "r": 1, "y": "f", "t": "嘧啶（單環）", "s": "看 C4 和 C5", "d": ["C：C4 胺基、C5 是 H。", "U：C4 酮基、C5 是 H。", "T：C4 酮基、C5 甲基。"], "w": "T 和 U 只差 C5 的甲基。"}, {"k": "am", "c": 0, "r": 2, "y": "a", "t": "A、C：amino 型為主", "s": "另一型是 imino", "d": ["pH 7.0 時主要是 amino。"], "w": ""}, {"k": "la", "c": 2, "r": 2, "y": "a", "t": "G、T、U：lactam 型為主", "s": "另一型是 lactim", "d": ["lactam＝keto，lactim＝enol。", "pH 7.0 時主要是 lactam。"], "w": ""}, {"k": "bp", "c": 1, "r": 3, "y": "a", "t": "主要型決定配對", "s": "A=T（U）、G≡C", "d": ["互變異構改變氫鍵供體與受體的位置，所以主要型態決定誰能和誰配。"], "w": "少數型若出現在複製時，可能配錯而造成突變。"}], "edges": [["a", "pu", "N9 接糖"], ["a", "py", "N1 接糖"], ["pu", "am", "A"], ["py", "la", "T、U"], ["am", "bp", "供受體固定"], ["la", "bp", "供受體固定"]], "qs": [{"q": "要分辨嘌呤與嘧啶各自是哪一個鹼基，分別看哪些位置？", "why": "N9、N1 是接糖的位置，身分要看 C6/C2 與 C4/C5。", "opts": ["嘌呤 N9；嘧啶 N1", "嘌呤 C8；嘧啶 C6", "嘌呤 C6、C2；嘧啶 C4、C5", "兩者都只看 C2"], "ans": 2}, {"q": "pH 7.0 時主要的互變異構型是？", "why": "有環外胺基的 A、C 以 amino 型為主。", "opts": ["全部是 lactam", "A/C 為 amino，G/T/U 為 lactam", "A/C 為 lactam，G/T/U 為 amino", "全部是 imino"], "ans": 1}]}, {"stage": "Ch8｜核苷酸與核酸", "title": "配對、堆疊與雙螺旋穩定度", "sub": "「穩不穩」主要看堆疊和 GC 含量，再反映到 Tm 和吸光。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "雙股靠兩種力", "s": "氫鍵＋鹼基堆疊", "d": ["氫鍵決定配對專一性；堆疊提供很大部分的穩定度。", "Chargaff 規則只適用於雙股 DNA。"], "w": ""}, {"k": "at", "c": 0, "r": 1, "y": "i", "t": "A=T 多", "s": "2 條氫鍵、堆疊較弱", "d": ["C1′–C1′ 間距 11.1 Å。"], "w": ""}, {"k": "gc", "c": 2, "r": 1, "y": "a", "t": "G≡C 多", "s": "3 條氫鍵、堆疊較強", "d": ["C1′–C1′ 間距 10.8 Å。"], "w": "11.1／10.8 Å 是兩股糖之間的距離，不是氫鍵長（約 2.8–3.0 Å）。"}, {"k": "lo", "c": 0, "r": 2, "y": "f", "t": "Tm 低、先解開", "s": "複製起點常是 AT-rich", "d": ["需要打開雙股的位置，用 AT 多的序列比較省力。"], "w": ""}, {"k": "hi", "c": 2, "r": 2, "y": "f", "t": "Tm 高、較難解開", "s": "RNA 雙股更高", "d": ["RNA 雙股的 Tm 通常比同序列 DNA 高約 20 °C 以上。"], "w": ""}, {"k": "uv", "c": 1, "r": 3, "y": "a", "t": "解開後 A260 上升", "s": "增色效應", "d": ["雙股堆疊時吸光被壓低（減色）；解開後堆疊減少，吸光上升。"], "w": ""}, {"k": "form", "c": 1, "r": 4, "y": "s", "t": "幾何型態 A／B／Z", "s": "看水分和序列", "d": ["B：生理水溶液的主要型態，右手、10.5 bp/turn。", "A：低水活性；RNA 雙股與 RNA–DNA 雜合體偏 A。", "Z：左手、12 bp/turn；嘌呤嘧啶交替、高鹽、C5 甲基化或負超螺旋有利。"], "w": ""}], "edges": [["s", "at", "序列組成"], ["s", "gc", "序列組成"], ["at", "lo", "需熱少"], ["gc", "hi", "需熱多"], ["lo", "uv", "加熱變性"], ["hi", "uv", "加熱變性"], ["uv", "form", "另看構型"]], "qs": [{"q": "複製起點常富含 A=T，主要因為？", "why": "A=T 氫鍵少、堆疊較弱，局部解旋所需能量低。", "opts": ["A=T 只在起點能配對", "A=T 比較不會突變", "雙股較容易打開", "A=T 能直接結合 dNTP"], "ans": 2}, {"q": "DNA 熱變性後 260 nm 吸光為何上升？", "why": "解開的是雙股，共價骨架沒有斷。", "opts": ["堆疊減少，出現增色效應", "鹼基全部脫落", "磷酸二酯鍵斷裂", "糖轉成 RNA 構型"], "ans": 0}, {"q": "A=T 的 11.1 Å 指的是？", "why": "氫鍵只有約 2.8–3.0 Å。", "opts": ["氫鍵鍵長", "大溝寬度", "相鄰鹼基堆疊高度", "兩股糖 C1′–C1′ 的距離"], "ans": 3}]}, {"stage": "Ch8｜核苷酸與核酸", "title": "2′-OH：RNA 與 DNA 的分水嶺", "sub": "一個羥基，決定了穩定度、用途，也給了實驗上的招數。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "差在 2′ 位置", "s": "RNA 是 OH，DNA 是 H", "d": ["這一個差別是本單元所有結果的起點。"], "w": ""}, {"k": "r", "c": 0, "r": 1, "y": "i", "t": "RNA：2′-OH 可攻擊磷酸", "s": "鹼性下去質子化", "d": ["2′-O⁻ 對鄰近磷酸做分子內親核攻擊。"], "w": ""}, {"k": "d", "c": 2, "r": 1, "y": "a", "t": "DNA：沒有 2′-OH", "s": "鹼中骨架穩定", "d": ["適合長期儲存遺傳訊息。"], "w": ""}, {"k": "br", "c": 0, "r": 2, "y": "f", "t": "2′,3′-環狀單磷酸", "s": "骨架斷裂", "d": ["磷酸二酯鍵被切開，之後水解成 2′ 或 3′ 單磷酸混合物。"], "w": ""}, {"k": "lab", "c": 1, "r": 3, "y": "a", "t": "做 cDNA 時用鹼去 RNA", "s": "mRNA 沒了、cDNA 留下", "d": ["oligo-dT 引子 → 反轉錄 → 鹼處理除去 mRNA → DNA pol I 合成第二股。"], "w": ""}, {"k": "rna", "c": 0, "r": 3, "y": "s", "t": "RNA 多樣但多半短命", "s": "編碼／非編碼", "d": ["mRNA：原核可為 polycistronic，真核多為 monocistronic。", "tRNA、rRNA：housekeeping。", "miRNA（19–22 nt）：多為內源髮夾。", "siRNA：典型來自外源 dsRNA。", "作用方式看互補程度（與 Ch26 統一口徑）：近完全互補 → 切割 mRNA；部分互補 → 抑制轉譯。", "snoRNA、snRNA、piRNA、lncRNA（≥200 nt）。"], "w": "miRNA 和 siRNA 的差別在「來源」和「互補程度」。"}], "edges": [["s", "r", "RNA"], ["s", "d", "DNA"], ["r", "br", "自我切割"], ["br", "lab", "拿來利用"], ["d", "lab", "撐得住鹼"], ["br", "rna", "另看 RNA 分類"]], "qs": [{"q": "RNA 在鹼性下容易斷鏈，關鍵中間體是？", "why": "2′-OH 攻擊磷酸，形成環狀磷酸並切斷骨架。", "opts": ["2′,3′-環狀單磷酸", "3′,5′-cAMP", "5′-AppDNA", "thymine dimer"], "ans": 0}, {"q": "與標的完全互補、造成 mRNA 被切斷的典型是？", "why": "miRNA 通常不完全互補，以抑制轉譯為主。", "opts": ["miRNA", "snoRNA", "siRNA", "tRNA"], "ans": 2}]}, {"stage": "Ch8｜核苷酸與核酸", "title": "特殊結構：什麼序列摺得出什麼", "sub": "關鍵在「同一股自己能不能配對」。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "看序列的對稱方式", "s": "決定能形成什麼結構", "d": ["先分清 palindrome 和 mirror repeat。"], "w": ""}, {"k": "p", "c": 0, "r": 1, "y": "a", "t": "Palindrome", "s": "兩股讀起來相同（互補型對稱）", "d": ["同一股內可以自己配對。", "限制酶多認這類序列。"], "w": ""}, {"k": "m", "c": 1, "r": 1, "y": "i", "t": "Mirror repeat", "s": "同一股前後鏡像", "d": ["同一股內不互補。"], "w": "不能形成 hairpin。"}, {"k": "g", "c": 2, "r": 1, "y": "f", "t": "連續 G", "s": "端粒 TTAGGG", "d": ["四個 G 以 Hoogsteen 氫鍵排成平面，K⁺ 穩定。"], "w": ""}, {"k": "h", "c": 0, "r": 2, "y": "f", "t": "Hairpin／Cruciform", "s": "單股髮夾、雙股十字", "d": ["RNA 允許 G–U 配對，髮夾很常見。"], "w": ""}, {"k": "tr", "c": 1, "r": 2, "y": "f", "t": "Triplex／H-DNA", "s": "多嘌呤-多嘧啶的鏡像重複", "d": ["第三股用 Hoogsteen 配對。", "C·G·C⁺ 需要低 pH 讓 C 質子化。"], "w": ""}, {"k": "g4", "c": 2, "r": 2, "y": "a", "t": "G-tetraplex", "s": "G 四聯體堆疊", "d": ["常見於端粒。"], "w": ""}], "edges": [["s", "p"], ["s", "m"], ["s", "g"], ["p", "h", "自身互補"], ["m", "tr", "特定序列"], ["g", "g4", "K⁺"]], "qs": [{"q": "哪一種序列無法靠自身配對形成 hairpin？", "why": "鏡像對稱的兩半在同一股上並不互補。", "opts": ["palindrome", "限制酶的迴文位點", "inverted repeat", "mirror repeat"], "ans": 3}, {"q": "C·G·C⁺ 三股結構需要什麼條件？", "why": "第三股的 C 要質子化才能形成 Hoogsteen 氫鍵。", "opts": ["有 dNTP", "加熱到 Tm 以上", "高 pH", "低 pH"], "ans": 3}]}, {"stage": "Ch8｜核苷酸與核酸", "title": "DNA 損傷與突變", "sub": "損傷能不能修，取決於修復系統看不看得出「哪裡錯」。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "DNA 會自己壞", "s": "水解、輻射、化學物", "d": ["自發：去胺、去嘌呤。誘發：UV、游離輻射、亞硝酸、烷化劑、氧化壓力。"], "w": ""}, {"k": "c", "c": 0, "r": 1, "y": "f", "t": "C 去胺", "s": "變成 U（約 100 次/細胞/日）", "d": ["U 本來不該出現在 DNA。"], "w": ""}, {"k": "mc", "c": 1, "r": 1, "y": "i", "t": "5-mC 去胺", "s": "變成 T", "d": ["T 是正常鹼基。"], "w": ""}, {"k": "pu", "c": 2, "r": 1, "y": "f", "t": "去嘌呤", "s": "約 10,000 次/細胞/日", "d": ["糖苷鍵水解，留下 AP site。"], "w": ""}, {"k": "fix", "c": 0, "r": 2, "y": "a", "t": "認得出 → 切除修復", "s": "所以 DNA 用 T 不用 U", "d": ["如果 DNA 本來就用 U，就分不出哪個 U 是 C 壞掉來的。"], "w": ""}, {"k": "hot", "c": 1, "r": 2, "y": "w", "t": "T–G 錯配難判斷", "s": "CpG 突變熱點", "d": ["修復系統難辨哪一股是原版，容易固定成 C→T。"], "w": "5-mC→T 是重點考點。"}, {"k": "uv", "c": 0, "r": 3, "y": "s", "t": "UV：相鄰嘧啶交聯", "s": "CPD、6-4 產物", "d": ["造成 DNA 彎折（kink）。CPD 是 C5、C6 相連；6-4 是 C6 連 C4。"], "w": ""}, {"k": "ox", "c": 2, "r": 3, "y": "s", "t": "化學與氧化損傷", "s": "•OH 最毒", "d": ["烷化劑可產生 O⁶-methylguanine。", "catalase、SOD 負責防禦。"], "w": ""}], "edges": [["s", "c"], ["s", "mc"], ["s", "pu"], ["c", "fix", "U 是外來者"], ["mc", "hot", "T 看似正常"]], "qs": [{"q": "DNA 使用 T 而非 U，最主要的好處是？", "why": "U 一出現就知道是損傷。", "opts": ["T 讓 DNA 耐鹼", "T 能形成三條氫鍵", "T 合成比較省能量", "能把 C 去胺產生的 U 辨認出來修掉"], "ans": 3}, {"q": "5-mC 去胺為何容易留下突變？", "why": "T–G 錯配兩邊都是正常鹼基。", "opts": ["產物 T 是正常鹼基，難判斷哪股錯", "會形成嘧啶二聚體", "產物是 AP site", "會造成雙股斷裂"], "ans": 0}]}, {"stage": "Ch8｜核苷酸與核酸", "title": "核苷酸的其他工作", "sub": "同樣的零件：當能量、當把手、當訊號。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "不只是遺傳物質", "s": "三種角色", "d": ["能量貨幣、輔酶組件、訊號分子。"], "w": ""}, {"k": "e", "c": 0, "r": 1, "y": "f", "t": "ATP：能量", "s": "兩種鍵", "d": ["磷酸酐鍵（α–β、β–γ）ΔG′° ≈ −30.5 kJ/mol。", "磷酸酯鍵（核糖–α）≈ −14 kJ/mol。"], "w": "水解放能，一定是負號。"}, {"k": "co", "c": 1, "r": 1, "y": "f", "t": "輔酶的腺苷部分", "s": "多半是結合把手", "d": ["CoA、NAD⁺/NADP⁺、FAD 的腺苷部分不直接參與化學反應。"], "w": ""}, {"k": "sg", "c": 2, "r": 1, "y": "f", "t": "訊號分子", "s": "cAMP、cGMP、ppGpp", "d": ["ppGpp：細菌胺基酸飢餓時抑制 rRNA、tRNA 合成。看到 ppGpp → 歸類核苷酸訊號分子（5′ 與 3′ 雙端皆有焦磷酸）；Ch27/28 看到胺基酸飢餓／uncharged tRNA 卡 A site／RelA → 產生 ppGpp → 抑 rRNA & tRNA 合成、開胺基酸合成基因。", "胞外 ATP（P2X）、ADP（血小板 P2Y）。"], "w": ""}, {"k": "b12", "c": 1, "r": 2, "y": "w", "t": "例外：B₁₂", "s": "腺苷真的參與催化", "d": ["5′-deoxyadenosylcobalamin 的 5′-碳直接接在 Co 上，Co–C 鍵均裂產生自由基。"], "w": "講義通則是「腺苷不參與化學反應」；考通則照講義答，B₁₂ 另外記。"}], "edges": [["s", "e"], ["s", "co"], ["s", "sg"], ["co", "b12", "例外"]], "qs": [{"q": "ATP 磷酸酐鍵水解的 ΔG′° 約為？", "why": "−14 kJ/mol 是磷酸酯鍵。", "opts": ["−30.5 kJ/mol", "+30.5 kJ/mol", "−14 kJ/mol", "+14 kJ/mol"], "ans": 0}, {"q": "哪個輔酶的腺苷部分直接參與自由基催化？", "why": "其餘三者的腺苷部分主要是結合把手。", "opts": ["5′-deoxyadenosylcobalamin", "CoA", "FAD", "NAD⁺"], "ans": 0}]}, {"stage": "Ch24｜基因與染色體", "title": "基因體裡裝了什麼", "sub": "編碼很少，大部分是內含子和重複序列。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "人類基因體", "s": "約 3.1 Gb、約 2 萬個基因", "d": ["分布在 24 種染色體（22 體染色體＋X＋Y）。", "單倍體拉直約 1 m。"], "w": ""}, {"k": "gene", "c": 0, "r": 1, "y": "f", "t": "基因區", "s": "exon＋intron", "d": ["exon 約 1.5%；intron＋exon 最多約 30%。", "例：ovalbumin 基因 7,700 bp，成熟 mRNA 1,872 nt。"], "w": ""}, {"k": "rep", "c": 2, "r": 1, "y": "f", "t": "重複序列", "s": "轉位子約占一半弱", "d": ["LINEs、SINEs、LTR、DNA transposons。", "SSR（<10 bp 重複，約 3%）。"], "w": ""}, {"k": "cen", "c": 0, "r": 2, "y": "a", "t": "中節 Centromere", "s": "接紡錘絲、分得開", "d": ["酵母約 130 bp、AT-rich；高等真核為串聯重複。"], "w": "中節（著絲點），不是中心粒。"}, {"k": "tel", "c": 2, "r": 2, "y": "a", "t": "端粒 Telomere", "s": "保護染色體末端", "d": ["人類重複單元 TTAGGG。", "單細胞真核 n＝20–100；哺乳類 n>1,500。"], "w": ""}, {"k": "sm", "c": 1, "r": 3, "y": "s", "t": "染色體外的 DNA", "s": "質體、mtDNA", "d": ["人類 mtDNA 16,569 bp，每個粒線體 2–10 份。E. coli 染色體為環狀 DNA，4,641,652 bp（~4.6 Mb），編碼 ~4,300 個蛋白基因與 >200 個結構／催化 RNA 基因。", "粒線體蛋白只有少於 10% 由 mtDNA 編碼。"], "w": ""}], "edges": [["s", "gene", "少數"], ["s", "rep", "大量"], ["gene", "cen", "另有結構元件"], ["rep", "cen", "串聯重複"], ["rep", "tel", "串聯重複"]], "qs": [{"q": "人類蛋白質編碼序列（exon）約占基因體多少？", "why": "30% 是含 intron 的上限。", "opts": ["約 1.5%", "約 50%", "約 15%", "約 30%"], "ans": 0}, {"q": "centromere 的正確中譯是？", "why": "中心粒是 centriole。", "opts": ["核仁", "端粒", "中心粒", "中節（著絲點）"], "ans": 3}]}, {"stage": "Ch24｜基因與染色體", "title": "人類基因體的變異與演化", "sub": "比較 DNA 的差異，推功能、找疾病、看親緣。（Ch9.3）", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "比較基因體", "s": "差異本身就是線索", "d": ["ENCODE：超過 80% 的基因體有轉錄或染色質相關功能。"], "w": ""}, {"k": "snp", "c": 0, "r": 1, "y": "f", "t": "SNP：單一鹼基差異", "s": "常成組遺傳", "d": ["一起遺傳的一組 SNP 叫 haplotype，用少數 tag SNP 就能代表。"], "w": ""}, {"k": "out", "c": 2, "r": 1, "y": "f", "t": "Outgroup 比較", "s": "判斷哪個是祖先型", "d": ["人類第 2 號染色體＝黑猩猩 2p＋2q 融合。", "HAR1F：人類特有的快速變化，含補償性突變。"], "w": ""}, {"k": "lk", "c": 0, "r": 2, "y": "a", "t": "連鎖分析", "s": "找疾病基因位置", "d": ["和疾病一起遺傳的標記，位置靠近致病基因。", "例：chr14 的 S182。"], "w": ""}, {"k": "old", "c": 2, "r": 2, "y": "a", "t": "古人類混血", "s": "祖先間有基因交流", "d": ["Neanderthal → 非洲以外現代人 1.5–2.1%。", "Denisovan → 大洋洲約 5%。", "未知古人類 → Denisovan 0.5–8%。", "Neanderthal → Denisovan >0.5%。"], "w": ""}], "edges": [["s", "snp", "個體之間"], ["s", "out", "物種之間"], ["snp", "lk", "當標記"], ["out", "old", "同樣靠比較"]], "qs": [{"q": "人類第 2 號染色體的來源是？", "why": "和黑猩猩比較可看出融合。", "opts": ["第 1 號染色體分裂", "祖先的兩條染色體融合（黑猩猩 2p＋2q）", "由 mtDNA 插入", "性染色體重複"], "ans": 1}, {"q": "一起遺傳的一組 SNP 稱為？", "why": "可用 tag SNP 代表整組。", "opts": ["haplotype", "topoisomer", "paralog", "centromere"], "ans": 0}]}, {"stage": "Ch24｜基因與染色體", "title": "超螺旋：Lk、σ 和欠轉", "sub": "不剪斷 DNA，Lk 就不會變。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "閉環或兩端固定的 DNA", "s": "兩股轉不掉", "d": ["線性自由 DNA 可以自己轉開，談不上固定的 Lk。"], "w": ""}, {"k": "lk", "c": 1, "r": 1, "y": "f", "t": "Lk＝Tw＋Wr", "s": "Lk₀＝bp ÷ 10.5", "d": ["ΔLk＝Lk − Lk₀；σ＝ΔLk ÷ Lk₀。", "不斷鏈時 Tw 和 Wr 可以互換，但 Lk 不變。"], "w": ""}, {"k": "neg", "c": 0, "r": 2, "y": "a", "t": "細胞讓 DNA 欠轉", "s": "σ ≈ −0.05 到 −0.07", "d": ["Lk 小於 Lk₀，產生負超螺旋。"], "w": ""}, {"k": "pos", "c": 2, "r": 2, "y": "i", "t": "複製、轉錄往前走", "s": "前方正超螺旋、後方負超螺旋", "d": ["張力累積後酵素會走不動。"], "w": ""}, {"k": "b1", "c": 0, "r": 3, "y": "f", "t": "好壓縮、好解開", "s": "有利複製與轉錄", "d": ["構型：溶液中是 plectonemic；和蛋白結合時可呈 solenoidal。", "電泳：超螺旋越緊密跑越快。"], "w": ""}, {"k": "b2", "c": 2, "r": 3, "y": "f", "t": "需要 Topo 解除", "s": "只有切開才能改 Lk", "d": ["下一單元：Topoisomerase。"], "w": ""}], "edges": [["s", "lk", "描述方式"], ["lk", "neg", "ΔLk < 0"], ["lk", "pos", "局部 ΔLk"], ["neg", "b1"], ["pos", "b2"]], "qs": [{"q": "為什麼改變 Lk 一定要切 DNA？", "why": "Lk 是拓撲性質。", "opts": ["因為 Wr 永遠等於零", "閉環兩股纏繞，不斷鏈只能讓 Tw 與 Wr 互換", "因為 Lk 由氫鍵數決定", "因為切開才能加熱"], "ans": 1}, {"q": "2,100 bp 的放鬆 B-form 閉環 DNA，Lk₀ 約為？", "why": "2100 ÷ 10.5＝200。", "opts": ["2,100", "210", "200", "21"], "ans": 2}, {"q": "轉錄中的 RNA 聚合酶前方會累積？", "why": "前方過轉、後方欠轉。", "opts": ["正超螺旋", "負超螺旋", "單股缺口", "Z-DNA"], "ans": 0}]}, {"stage": "Ch24｜基因與染色體", "title": "Topoisomerase：切一股還是兩股", "sub": "先分 Type，再分接在 5′ 還是 3′ 磷酸。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "Topoisomerase", "s": "切 → 穿過或旋轉 → 接回", "d": ["用酵素的 Tyr 和 DNA 磷酸形成共價中間體，能量存起來，接回不必另外耗能。"], "w": ""}, {"k": "i", "c": 0, "r": 1, "y": "f", "t": "Type I：切一股", "s": "ΔLk 每次 ±1", "d": ["不需 ATP（reverse gyrase 例外）。"], "w": ""}, {"k": "ii", "c": 2, "r": 1, "y": "f", "t": "Type II：切兩股", "s": "ΔLk 每次 ±2", "d": ["一段雙股穿過另一段的缺口。", "可解開 catenane。"], "w": ""}, {"k": "ia", "c": 0, "r": 2, "y": "a", "t": "IA", "s": "5′-P-Tyr、留 3′-OH", "d": ["細菌 Topo I、III；主要放鬆負超螺旋。"], "w": ""}, {"k": "ib", "c": 1, "r": 2, "y": "a", "t": "IB、IC", "s": "3′-P-Tyr、留 5′-OH", "d": ["真核主要的 Topo I 是 IB；旋轉式放鬆，正負都可以。"], "w": "只有 IB、IC 接在 3′。"}, {"k": "gy", "c": 2, "r": 2, "y": "a", "t": "Gyrase（細菌 IIA）", "s": "耗 ATP，引入負超螺旋", "d": ["中間體為 5′-P-Tyr。抗生素 Ciprofloxacin 就是打 Gyrase。"], "w": ""}, {"k": "e2", "c": 2, "r": 3, "y": "a", "t": "真核 Topo IIα", "s": "耗 2 ATP，放鬆超螺旋", "d": ["N gate 進、C gate 出。", "Etoposide 抑制 Topo II，用於化療。"], "w": ""}], "edges": [["s", "i"], ["s", "ii"], ["i", "ia"], ["i", "ib"], ["ii", "gy", "細菌"], ["gy", "e2", "真核版本"]], "qs": [{"q": "真核主要的 Topo I（IB）中間體是？", "why": "IA 和 Type II 才接 5′ 磷酸。", "opts": ["5′-phosphotyrosyl，留 3′-OH", "不形成共價中間體", "3′-phosphotyrosyl，留 5′-OH", "接在 His 上的雙股切口"], "ans": 2}, {"q": "Type II topoisomerase 每個反應循環改變 Lk 多少？", "why": "雙股穿越一次改變 2。", "opts": ["±1", "±10.5", "±2", "0"], "ans": 2}]}, {"stage": "Ch24｜基因與染色體", "title": "核小體：為什麼淨 ΔLk＝−1", "sub": "纏上去先打平，再靠 Topo 拿走多出來的正超螺旋。", "nodes": [{"k": "h", "c": 0, "r": 0, "y": "s", "t": "組蛋白帶正電", "s": "富含 Lys、Arg", "d": ["H2A、H2B、H3、H4 各兩個組成八聚體。"], "w": ""}, {"k": "d", "c": 2, "r": 0, "y": "s", "t": "DNA 帶負電", "s": "磷酸骨架", "d": ["靜電吸引讓兩者結合。"], "w": ""}, {"k": "as", "c": 1, "r": 1, "y": "f", "t": "先 (H3–H4)₂，再兩組 H2A–H2B", "s": "146 bp 左手纏繞", "d": ["H3、H4 序列最保守。", "AA/AT/TT 每約 10 bp 出現有利彎折。"], "w": ""}, {"k": "neg", "c": 0, "r": 2, "y": "a", "t": "纏住的部分", "s": "束縛 1 個負超螺旋", "d": ["被蛋白固定住。"], "w": ""}, {"k": "pos", "c": 2, "r": 2, "y": "i", "t": "沒纏住的部分", "s": "補償性的正超螺旋", "d": ["因為 DNA 沒被切開，總 Lk 目前仍不變（ΔLk＝0）。"], "w": ""}, {"k": "topo", "c": 2, "r": 3, "y": "f", "t": "Topo 放鬆正超螺旋", "s": "唯一改變 Lk 的步驟", "d": ["移除自由區的張力。"], "w": ""}, {"k": "net", "c": 1, "r": 4, "y": "a", "t": "淨 ΔLk＝−1", "s": "每個核小體", "d": ["加上 linker 約 200 bp 一個單位；H1 結合 linker DNA，不屬於八聚體。Histone 造成 DNA 欠轉（淨 ΔLk＝−1）。"], "w": ""}], "edges": [["h", "as"], ["d", "as"], ["as", "neg", "纏繞"], ["as", "pos", "同時產生"], ["pos", "topo"], ["neg", "net", "保留"], ["topo", "net", "ΔLk＝−1"]], "qs": [{"q": "核小體組裝後的淨 ΔLk＝−1，是哪一步讓 Lk 改變？", "why": "纏繞本身不切 DNA，Lk 不變。", "opts": ["DNA 纏上八聚體的瞬間", "H1 結合 linker", "組蛋白乙醯化", "Topo 放鬆補償的正超螺旋"], "ans": 3}, {"q": "組蛋白能緊抓 DNA，主要因為？", "why": "正電吸引負電磷酸骨架。", "opts": ["與鹼基共價鍵結", "Lys、Arg 的正電荷", "含有 DNA 序列", "大量 Asp、Glu"], "ans": 1}, {"q": "不屬於八聚體核心的是？", "why": "H1 是 linker histone。", "opts": ["H2A", "H4", "H1", "H3"], "ans": 2}]}, {"stage": "Ch24｜基因與染色體", "title": "從核小體到染色體", "sub": "一層一層折，SMC 蛋白負責抓和扣。", "nodes": [{"k": "nu", "c": 1, "r": 0, "y": "s", "t": "核小體串", "s": "第一層壓縮", "d": ["beads-on-a-string。"], "w": ""}, {"k": "lp", "c": 1, "r": 1, "y": "f", "t": "形成 loops／TADs", "s": "CTCF 當邊界", "d": ["同一個 TAD 內的序列比較常互相接觸。", "scaffold 中有 Topo II。"], "w": ""}, {"k": "eu", "c": 0, "r": 2, "y": "a", "t": "Euchromatin", "s": "鬆、較活躍", "d": ["轉錄較容易。"], "w": ""}, {"k": "het", "c": 2, "r": 2, "y": "i", "t": "Heterochromatin", "s": "緊、多不轉錄", "d": ["常見於中節和端粒附近。"], "w": ""}, {"k": "con", "c": 0, "r": 3, "y": "f", "t": "Condensin（SMC2/4）", "s": "分裂時壓縮染色體", "d": ["耗 ATP 擠出 loop，並引入正超螺旋。"], "w": ""}, {"k": "coh", "c": 2, "r": 3, "y": "f", "t": "Cohesin（SMC1/3）", "s": "扣住姊妹染色分體", "d": ["後期由 separase 切開。"], "w": "Cohesin 黏著、Condensin 濃縮。"}, {"k": "bac", "c": 1, "r": 4, "y": "s", "t": "細菌：nucleoid", "s": "沒有核小體", "d": ["約 500 個拓撲環域，靠 histone-like 蛋白組織。"], "w": ""}], "edges": [["nu", "lp"], ["lp", "eu", "間期"], ["lp", "het", "間期"], ["eu", "con", "進入分裂"], ["het", "coh", "複製後"], ["con", "bac", "原核比較"], ["coh", "bac"]], "qs": [{"q": "姊妹染色分體在後期分開，是因為哪個複合體被切？", "why": "separase 切開 cohesin。", "opts": ["CTCF", "condensin", "H1", "cohesin"], "ans": 3}, {"q": "TAD 的邊界常由什麼蛋白界定？", "why": "CTCF 和 cohesin 一起界定環域。", "opts": ["SOD", "CTCF", "gyrase", "separase"], "ans": 1}]}, {"stage": "Ch9｜DNA 資訊科技", "title": "DNA 選殖：切、接、送、篩、養", "sub": "每一步都在解決前一步留下的問題。", "nodes": [{"k": "cut", "c": 1, "r": 0, "y": "f", "t": "① 切：限制酶", "s": "Type II 認迴文序列", "d": ["不需 ATP；可產生黏端或鈍端。"], "w": ""}, {"k": "lig", "c": 1, "r": 1, "y": "f", "t": "② 接：DNA ligase", "s": "先把酵素 AMP 化", "d": ["Lys–AMP → AMP 轉到切口的 5′ 磷酸（5′-AppDNA）→ 3′-OH 攻擊封口。"], "w": ""}, {"k": "atp", "c": 0, "r": 2, "y": "a", "t": "T4／真核", "s": "ATP → AMP＋PPᵢ", "d": ["PPᵢ 是第一步放出的。"], "w": ""}, {"k": "nad", "c": 2, "r": 2, "y": "a", "t": "細菌", "s": "NAD⁺ → AMP＋NMN", "d": ["NMN 是第一步放出的。"], "w": "兩者都走 AMP 中間體，差在 AMP 從哪來。"}, {"k": "tr", "c": 1, "r": 3, "y": "f", "t": "③ 送進宿主", "s": "化學轉形或電穿孔", "d": ["質體超過約 15 kb 轉形效率明顯下降；電穿孔效率較高。"], "w": ""}, {"k": "sel", "c": 1, "r": 4, "y": "i", "t": "④ 篩：多數細胞沒拿到", "s": "抗藥性＋藍白篩", "d": ["先用抗生素殺掉沒有載體的。", "插入片段破壞 lacZ → 不能分解 X-gal → 白色。"], "w": "白色才是有插入的（IPTG＋X-gal）。"}, {"k": "gr", "c": 1, "r": 5, "y": "a", "t": "⑤ 養：複製放大", "s": "得到大量同一段 DNA", "d": ["載體要有 origin of replication。"], "w": ""}], "edges": [["cut", "lig", "相容末端"], ["lig", "atp"], ["lig", "nad"], ["atp", "tr"], ["nad", "tr"], ["tr", "sel"], ["sel", "gr"]], "qs": [{"q": "E. coli DNA ligase 的輔因子與產物是？", "why": "ATP → AMP＋PPᵢ 是 T4 與真核。", "opts": ["NAD⁺ → AMP＋NMN", "ATP → AMP＋PPᵢ", "NADH → NAD⁺", "ATP → ADP＋Pᵢ"], "ans": 0}, {"q": "藍白篩選中，有插入片段的菌落是？", "why": "lacZ 被破壞，無法分解 X-gal。", "opts": ["藍色", "紅色", "不會長出來", "白色"], "ans": 3}]}, {"stage": "Ch9｜DNA 資訊科技", "title": "載體、cDNA 與表現宿主", "sub": "要放多大的片段、要做出什麼樣的蛋白，決定用什麼。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "先問兩件事", "s": "片段多大？要不要表現？", "d": ["大小決定載體，蛋白需求決定宿主。"], "w": ""}, {"k": "pl", "c": 0, "r": 1, "y": "f", "t": "質體 <15 kb", "s": "pBR322 4,361 bp", "d": ["AmpR 內有 PstI；TetR 內有 BamHI、SalI。"], "w": ""}, {"k": "bac", "c": 1, "r": 1, "y": "f", "t": "BAC 100–300 kb", "s": "低拷貝、較穩定", "d": ["par 基因保證分配；CamR 篩選。"], "w": ""}, {"k": "yac", "c": 2, "r": 1, "y": "f", "t": "YAC 更大片段", "s": "線性人工染色體", "d": ["需要 ARS、CEN、兩個 TEL。", "插入太小反而不穩定。", "大片段用 PFGE 分離。"], "w": ""}, {"k": "cd", "c": 0, "r": 2, "y": "s", "t": "cDNA：只要表現中的基因", "s": "由 mRNA 反轉錄", "d": ["oligo-dT 引子配 poly(A) 尾。沒有內含子，細菌才讀得懂。E. coli 無法自行切除 intron，所以要用 cDNA。"], "w": ""}, {"k": "ec", "c": 0, "r": 3, "y": "a", "t": "E. coli", "s": "便宜、快、量大", "d": ["缺真核修飾、易成 inclusion body；T7（pET／DE3）＋IPTG 誘導。"], "w": ""}, {"k": "ye", "c": 1, "r": 3, "y": "a", "t": "酵母", "s": "基本真核修飾", "d": ["會醣基化，但醣型和哺乳類不同。"], "w": ""}, {"k": "in", "c": 1, "r": 4, "y": "a", "t": "昆蟲細胞＋桿狀病毒", "s": "修飾較完整、產量好", "d": ["用 bacmid 把目標基因放進病毒。"], "w": ""}, {"k": "ma", "c": 2, "r": 4, "y": "a", "t": "哺乳類細胞", "s": "修飾最像人、最貴", "d": ["可瞬時或穩定表現。"], "w": ""}], "edges": [["s", "pl", "小"], ["s", "bac", "大"], ["s", "yac", "更大"], ["pl", "cd", "要表現基因時"], ["cd", "ec", "不需修飾"], ["cd", "ye", "需部分修飾"], ["ye", "in", "要更完整"], ["yac", "ma", "要人類樣修飾"]], "qs": [{"q": "要在細菌中表現真核基因，常用 cDNA 的原因是？", "why": "細菌無法剪接內含子。", "opts": ["cDNA 能自己複製", "cDNA 有端粒", "cDNA 沒有內含子", "cDNA 不需要啟動子"], "ans": 2}, {"q": "oligo-dT 能當反轉錄引子是因為？", "why": "配對後提供 3′-OH。", "opts": ["DNA pol I 需要 T", "真核 mRNA 多有 3′ poly(A) 尾", "RNA 含 U", "mRNA 有 5′ cap"], "ans": 1}]}, {"stage": "Ch9｜DNA 資訊科技", "title": "合成、PCR 與定序", "sub": "聚合酶只會往 3′-OH 上接；定序法都在利用或控制這一步。", "nodes": [{"k": "ch", "c": 0, "r": 0, "y": "f", "t": "化學固相合成", "s": "3′→5′、不需模板", "d": ["5′-DMT 保護 → 酸去保護 → 偶聯 → I₂ 氧化。得到短單股。"], "w": ""}, {"k": "oh", "c": 2, "r": 0, "y": "s", "t": "聚合酶規則", "s": "5′→3′，需要 3′-OH", "d": ["需要模板和引子。"], "w": ""}, {"k": "pcr", "c": 1, "r": 1, "y": "f", "t": "PCR", "s": "變性 → 黏合 → 延伸", "d": ["化學合成的引子＋耐熱聚合酶。", "第 3 圈起出現精確長度的雙股產物；30 圈約 10⁹ 倍。PCR 3 次後形成 amplicon。"], "w": ""}, {"k": "sg", "c": 0, "r": 2, "y": "a", "t": "Sanger", "s": "ddNTP 缺 3′-OH → 終止", "d": ["片段由短到長分開；凝膠由下往上讀新合成股 5′→3′。"], "w": ""}, {"k": "il", "c": 1, "r": 2, "y": "a", "t": "Illumina", "s": "可逆終止子", "d": ["3′-O-azidomethyl 擋住 → 讀螢光 → 去掉保護 → 下一輪。", "讀長短（約 100–300 nt），準確度高。"], "w": ""}, {"k": "sm", "c": 2, "r": 2, "y": "a", "t": "SMRT（PacBio）", "s": "單分子即時", "d": ["φ29 聚合酶固定在 ZMW 底部。", "讀長很長；單次錯誤 10–15%，環狀重複讀取得共識（CCS／HiFi）。"], "w": "SMRT 的高準確來自重複讀，不是單次就準。"}], "edges": [["ch", "pcr", "做引子"], ["oh", "pcr", "決定方向"], ["pcr", "sg", "永久終止"], ["pcr", "il", "暫時終止"], ["oh", "sm", "不終止"]], "qs": [{"q": "ddNTP 讓延伸停止，因為？", "why": "下一個磷酸二酯鍵接不上。", "opts": ["不能配對", "沒有 3′-OH", "沒有鹼基", "沒有三磷酸"], "ans": 1}, {"q": "PCR 第幾圈起出現精確目標長度的雙股產物？", "why": "第 3 圈起兩端都由引子界定。", "opts": ["第 2 圈", "第 3 圈", "第 1 圈", "第 20 圈"], "ans": 1}, {"q": "化學固相合成和聚合酶的方向分別是？", "why": "固相合成把 3′ 端固定在載體上。", "opts": ["都是 3′→5′", "5′→3′；3′→5′", "都是 5′→3′", "3′→5′；5′→3′"], "ans": 3}]}, {"stage": "Ch9｜DNA 資訊科技", "title": "改蛋白、貼標籤", "sub": "想研究一個蛋白：先改它，或先把它抓出來。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "已選殖的基因", "s": "可以改、可以接", "d": ["兩條路：改序列看功能，或加標籤做純化。"], "w": ""}, {"k": "mu", "c": 0, "r": 1, "y": "f", "t": "定點突變", "s": "帶錯配的引子擴增整個質體", "d": ["DpnI 只切甲基化的舊模板，留下新合成的突變股。"], "w": ""}, {"k": "fu", "c": 2, "r": 1, "y": "f", "t": "融合標籤", "s": "兩段讀框接在一起", "d": ["前段要拿掉終止密碼子。"], "w": "沒拿掉終止密碼子，標籤不會被轉譯出來。"}, {"k": "k", "c": 0, "r": 2, "y": "a", "t": "比較突變前後", "s": "推知殘基功能", "d": ["例：recA K72R。"], "w": ""}, {"k": "gst", "c": 2, "r": 2, "y": "a", "t": "親和純化", "s": "His、GST、MBP", "d": ["His₆ 抓 Ni²⁺；GST 抓 glutathione（γ-Glu-Cys-Gly）；MBP 抓 maltose 且助溶。"], "w": ""}, {"k": "tap", "c": 2, "r": 3, "y": "a", "t": "TAP tag：抓兩次", "s": "抓出整個複合體", "d": ["IgG 抓 → TEV 切下 → calmodulin 抓 → EGTA 螯合 Ca²⁺ 洗脫。（講義圖寫 excess calmodulin）"], "w": ""}], "edges": [["s", "mu", "改"], ["s", "fu", "接"], ["mu", "k"], ["fu", "gst"], ["gst", "tap", "要更乾淨"]], "qs": [{"q": "定點突變後用 DpnI 是為了？", "why": "新合成的 DNA 沒有甲基化。", "opts": ["切掉引子", "放大突變股", "分解甲基化的親代模板", "接上黏端"], "ans": 2}, {"q": "做 C 端融合蛋白時，前面基因必須？", "why": "否則轉譯在標籤前就停了。", "opts": ["加入內含子", "反向插入", "移除終止密碼子", "移除起始密碼子"], "ans": 2}]}, {"stage": "Ch9｜DNA 資訊科技", "title": "功能體學：六種線索", "sub": "每種方法回答一個不同的問題。", "nodes": [{"k": "s", "c": 1, "r": 0, "y": "s", "t": "這個基因做什麼？", "s": "從不同角度找線索", "d": ["Table 9-4：相似性、量、位置、結合對象、缺損效果、網路。"], "w": ""}, {"k": "sim", "c": 0, "r": 1, "y": "f", "t": "像誰？", "s": "BLAST、synteny", "d": ["ortholog：物種分化產生；paralog：基因重複產生。"], "w": ""}, {"k": "amt", "c": 1, "r": 1, "y": "f", "t": "何時、多少？", "s": "qPCR、RNA-Seq、MS", "d": ["qPCR：Cₜ 越低，起始模板越多；效率 100% 時差 1 圈＝2 倍。"], "w": ""}, {"k": "loc", "c": 2, "r": 1, "y": "f", "t": "在哪裡？", "s": "GFP、免疫螢光", "d": ["GFP 可看活細胞；免疫螢光通常用固定細胞。"], "w": ""}, {"k": "con", "c": 0, "r": 2, "y": "f", "t": "跟誰結合？", "s": "IP、TAP、Y2H", "d": ["Y2H：兩個蛋白靠近，讓 Gal4p 的兩個結構域重新組合，啟動報導基因。"], "w": ""}, {"k": "imp", "c": 2, "r": 2, "y": "f", "t": "沒了會怎樣？", "s": "CRISPR 剔除", "d": ["下一單元。"], "w": ""}, {"k": "net", "c": 1, "r": 3, "y": "a", "t": "整合成功能網路", "s": "高通量篩選", "d": ["低 MOI 讓多數細胞最多拿到一個 sgRNA，結果才能對應到單一基因。"], "w": ""}], "edges": [["s", "sim"], ["s", "amt"], ["s", "loc"], ["sim", "con"], ["loc", "imp"], ["con", "net"], ["imp", "net"], ["amt", "net"]], "qs": [{"q": "qPCR 效率 100% 時，A 的 Cₜ＝18、B 的 Cₜ＝22，起始量？", "why": "差 4 圈＝2⁴，Cₜ 低者多。", "opts": ["A 是 B 的 16 倍", "B 是 A 的 16 倍", "兩者相同", "A 是 B 的 4 倍"], "ans": 0}, {"q": "要知道兩個蛋白是否在活細胞內互相作用，可用？", "why": "Y2H 用 Gal4p 重組當訊號。", "opts": ["藍白篩選", "Sanger 定序", "PFGE", "yeast two-hybrid"], "ans": 3}]}, {"stage": "Ch9｜DNA 資訊科技", "title": "CRISPR/Cas9", "sub": "先認 PAM，再切；之後怎麼修，決定結果。", "nodes": [{"k": "im", "c": 1, "r": 0, "y": "s", "t": "細菌的後天免疫", "s": "spacer 記住入侵者", "d": ["CRISPR array 轉錄出引導 RNA。"], "w": ""}, {"k": "pam", "c": 0, "r": 1, "y": "f", "t": "目標旁有 PAM（NGG）", "s": "Cas9 辨認並切割", "d": ["PAM 確認後才解開 DNA 比對引導序列。"], "w": ""}, {"k": "self", "c": 2, "r": 1, "y": "i", "t": "自家 array 旁沒有 PAM", "s": "不切自己", "d": ["防止自體免疫。"], "w": ""}, {"k": "dsb", "c": 0, "r": 2, "y": "a", "t": "野生型 Cas9", "s": "雙股斷裂（DSB）", "d": ["實驗上用 sgRNA 指定位置。"], "w": ""}, {"k": "mut", "c": 2, "r": 2, "y": "f", "t": "改造版本", "s": "nickase、dCas9", "d": ["nickase：兩個相鄰切口才形成 DSB，降低脫靶。", "dCas9：不切，用來抑制或活化轉錄。"], "w": ""}, {"k": "nhej", "c": 0, "r": 3, "y": "f", "t": "沒有 donor → NHEJ", "s": "indel，常造成剔除", "d": ["移碼使基因失去功能。"], "w": ""}, {"k": "hdr", "c": 1, "r": 3, "y": "f", "t": "有 donor → HDR", "s": "精準改寫或 knock-in", "d": ["野生型 Cas9 的 DSB 配上模板就能走 HDR。"], "w": "HDR 不需要 dCas9 或 nickase。"}], "edges": [["im", "pam", "外來 DNA"], ["im", "self", "自己的 DNA"], ["pam", "dsb"], ["dsb", "mut", "改造版"], ["dsb", "nhej"], ["dsb", "hdr"]], "qs": [{"q": "細菌 Cas9 不切自己的 CRISPR array，因為？", "why": "沒有 PAM 就不會切。", "opts": ["自身 DNA 是單股", "array 中 spacer 旁沒有 PAM", "Cas9 不能進入染色體", "spacer 被甲基化"], "ans": 1}, {"q": "野生型 Cas9 切出 DSB，又提供 donor template，可能發生？", "why": "這是典型的 knock-in。", "opts": ["只能 NHEJ", "經 HDR 精準插入", "變成 dCas9", "DSB 無法修復"], "ans": 1}, {"q": "Cas9 nickase 成對使用的主要目的？", "why": "兩個位點都要對才形成 DSB。", "opts": ["降低脫靶", "關閉轉錄", "合成 cDNA", "提高脫靶"], "ans": 0}]}];
+const $=id=>document.getElementById(id);
+const KEY='biochem_ch8_24_9_map_v1';
+const blank={unit:0,done:{},ans:{},notes:{},dark:false};
+let state={...blank};
+const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+function clean(d){const o={...blank,done:{},ans:{},notes:{}};if(!isObj(d))return o;
+  if(Number.isInteger(d.unit)&&d.unit>=0&&d.unit<UNITS.length)o.unit=d.unit;o.dark=!!d.dark;
+  for(const k of ['done','ans','notes'])if(isObj(d[k]))for(const [a,b] of Object.entries(d[k])){
+    if(k==='done')o[k][a]=!!b;else if(k==='ans'&&Number.isInteger(b))o[k][a]=b;else if(k==='notes'&&typeof b==='string')o[k][a]=b;}
+  return o;}
+try{state=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){state=clean(null)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+let sel=null,recall=false,shown=new Set();
+
+function renderSide(){let h='',st='';UNITS.forEach((u,i)=>{if(u.stage!==st){st=u.stage;h+=`<h4>${st}</h4>`}
+  h+=`<button type="button" data-u="${i}" class="${i===state.unit?'on':''}">${i+1}. ${u.title}<span class="dot">${state.done[i]?'✓':''}</span></button>`});
+  $('side').innerHTML=h;const n=Object.values(state.done).filter(Boolean).length;$('prog').textContent=`掌握 ${n} / ${UNITS.length}`;}
+function openUnit(i,key){$('panel').classList.remove('open');state.unit=i;sel=key||UNITS[i].nodes[0].k;shown=new Set();save();renderSide();
+  const u=UNITS[i];$('utitle').textContent=`U${i+1}｜${u.title}`;$('usub').textContent=u.sub;
+  $('doneBtn').textContent=state.done[i]?'✓ 已掌握':'標記掌握';$('doneBtn').className=state.done[i]?'on':'';
+  drawMap();renderPanel();renderQs($('uquiz'),[i]);}
+function drawMap(){const u=UNITS[state.unit],cv=$('canvas');
+  const phone=innerWidth<=700,sw=$('scroll').clientWidth,avail=phone?Math.max(300,sw-12):Math.max(560,sw-28),gap=phone?10:(avail<760?30:44),W=Math.min(200,Math.floor((avail-2*gap)/3)),vgap=phone?46:52;
+  cv.style.width=(3*W+2*gap)+'px';cv.innerHTML='';
+  const target=new Set(u.edges.map(e=>e[1])),els={};
+  u.nodes.forEach(n=>{const b=document.createElement('button');b.type='button';b.className=`node ${n.y}`;b.dataset.k=n.k;
+    b.innerHTML=`<b>${n.t}</b><span>${n.s}</span>`;b.style.width=W+'px';b.style.left=n.c*(W+gap)+'px';
+    if(recall&&target.has(n.k)&&!shown.has(n.k))b.classList.add('hidden');if(n.k===sel)b.classList.add('sel');
+    b.onclick=()=>{shown.add(n.k);sel=n.k;b.classList.remove('hidden');cv.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');renderPanel();if(innerWidth<=700){$('panel').classList.add('open');$('panel').scrollTop=0}};
+    cv.appendChild(b);els[n.k]=b;});
+  const rows=[...new Set(u.nodes.map(n=>n.r))].sort((a,b)=>a-b);let y=0;const box={};
+  rows.forEach(r=>{const ns=u.nodes.filter(n=>n.r===r);const h=Math.max(...ns.map(n=>els[n.k].offsetHeight));
+    ns.forEach(n=>{els[n.k].style.top=y+'px';els[n.k].style.minHeight=h+'px';box[n.k]={x:n.c*(W+gap),y,w:W,h,r}});y+=h+vgap;});
+  cv.style.height=(y-vgap)+'px';
+  let paths='',labels=[];
+  u.edges.forEach(([a,b,l])=>{const A=box[a],B=box[b];let d,mx,my;const col=`var(--${u.nodes.find(n=>n.k===b).y})`;
+    if(A.r===B.r){const right=B.x>A.x,x1=right?A.x+A.w:A.x,x2=right?B.x:B.x+B.w,yy=A.y+A.h/2;d=`M${x1} ${yy}L${x2} ${yy}`;mx=(x1+x2)/2;my=phone&&l?A.y-10:yy;}
+    else{const x1=A.x+A.w/2,y1=A.y+A.h,x2=B.x+B.w/2,y2=B.y,t=B.y-vgap/2;
+      /* 先在出發欄直下，最後一段再轉向目標，避免穿過其他方塊 */
+      d=`M${x1} ${y1}L${x1} ${t-vgap/2}C${x1} ${t} ${x2} ${t} ${x2} ${y2}`;mx=x1===x2?x1:(x1+3*x2)/4*0.5+(x1+x2)/4;my=t;}
+    paths+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" marker-end="url(#ah)"/>`;if(l)labels.push([mx,my,l]);});
+  cv.insertAdjacentHTML('afterbegin',`<svg width="100%" height="100%" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>${paths}</svg>`);
+  const sc=$('scroll');requestAnimationFrame(()=>sc.scrollLeft=(sc.scrollWidth-sc.clientWidth)/2);
+  labels.forEach(([x,yy,l])=>{const s=document.createElement('div');s.className='elabel';s.textContent=l;s.style.left=x+'px';s.style.top=yy+'px';cv.appendChild(s)});}
+function renderPanel(){const u=UNITS[state.unit],n=u.nodes.find(x=>x.k===sel)||u.nodes[0];
+  const link=(k,pre)=>{const m=u.nodes.find(x=>x.k===k);return `<button type="button" class="chip" data-k="${k}">${pre} ${m.t}</button>`};
+  const ups=u.edges.filter(e=>e[1]===n.k).map(e=>link(e[0],'←')).join(''),downs=u.edges.filter(e=>e[0]===n.k).map(e=>link(e[1],'→')).join('');
+  const baseBtn=(state.unit===0&&['a','pu','py','am','la'].includes(n.k))?'<button type="button" class="baseBtn" id="baseOpen">📋 開啟五鹼基辨認表</button>':'';
+  $('detail').innerHTML=`<h3>${n.t}</h3>${baseBtn}<div class="sub">${n.s}</div><ul>${n.d.map(x=>`<li>${x}</li>`).join('')}</ul>${n.w?`<div class="warn"><b>易錯：</b>${n.w}</div>`:''}${ups?`<div><small>因為／上游</small><br>${ups}</div>`:''}${downs?`<div><small>所以／下游</small><br>${downs}</div>`:''}`;
+  const nk=state.unit+'::'+n.k;
+  if(state.notes[state.unit]&&!state.notes[nk]){state.notes[nk]=state.notes[state.unit];delete state.notes[state.unit];save()}
+  $('unoteLbl').textContent='「'+n.t+'」的筆記（自動儲存）';
+  $('unote').placeholder='只屬於這個節點的筆記…';
+  $('unote').value=state.notes[nk]||'';}
+function renderQs(box,units){let h='';units.forEach(i=>UNITS[i].qs.forEach((x,j)=>{const id=i+'-'+j,p=state.ans[id],done=p!==undefined;
+  h+=`<div class="qcard" data-q="${id}"><div><b>U${i+1}-${j+1}</b>　${x.q} ${units.length>1?`<button type="button" class="chip" data-jump="${i}">看因果圖</button>`:''}</div><div class="opts">${x.opts.map((o,k)=>`<button type="button" data-o="${k}" class="${done&&k===x.ans?'right':done&&k===p?'bad':''}">${'ABCD'[k]}. ${o}</button>`).join('')}</div>${done?`<div class="why">${p===x.ans?'答對。':'再想一下。'}${x.why} <button type="button" data-again="1">重答</button></div>`:''}</div>`}));
+  box.innerHTML=h;}
+function score(){let t=0,a=0,c=0;UNITS.forEach((u,i)=>u.qs.forEach((x,j)=>{t++;const p=state.ans[i+'-'+j];if(p!==undefined){a++;if(p===x.ans)c++}}));$('score').textContent=`已答 ${a} / ${t}，答對 ${c}`;}
+function renderAll(){const f=$('filter').value;let ids=UNITS.map((_,i)=>i);if(f!=='all')ids=ids.filter(i=>UNITS[i].stage===f);renderQs($('allquiz'),ids);score();}
+function tab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id==='tab-'+t));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+  if(t==='map')drawMap();if(t==='quiz')renderAll();if(t==='map')renderQs($('uquiz'),[state.unit]);}
+document.addEventListener('click',e=>{const b=e.target.closest('button');
+  if(!e.target.closest('.searchwrap'))$('hits').style.display='none';if(!b)return;
+  if(b.dataset.t)tab(b.dataset.t);
+  else if(b.dataset.u!==undefined)openUnit(+b.dataset.u);
+  else if(b.dataset.jump!==undefined){tab('map');openUnit(+b.dataset.jump);scrollTo(0,0)}
+  else if(b.dataset.k&&b.closest('#detail')){$('canvas').querySelector(`[data-k="${b.dataset.k}"]`).click()}
+  else if(b.dataset.o!==undefined||b.dataset.again){const c=b.closest('.qcard'),id=c.dataset.q;
+    if(b.dataset.again)delete state.ans[id];else if(state.ans[id]===undefined)state.ans[id]=+b.dataset.o;else return;
+    save();if(c.closest('#allquiz'))renderAll();else renderQs($('uquiz'),[state.unit]);}});
+document.addEventListener('click',e=>{if(e.target.id==='baseOpen')$('baseModal').classList.add('open');if(e.target.id==='baseClose'||e.target.id==='baseModal')$('baseModal').classList.remove('open')});
+$('sheetClose').onclick=()=>$('panel').classList.remove('open');
+$('doneBtn').onclick=()=>{state.done[state.unit]=!state.done[state.unit];save();renderSide();$('doneBtn').textContent=state.done[state.unit]?'✓ 已掌握':'標記掌握';$('doneBtn').className=state.done[state.unit]?'on':''};
+$('recallBtn').onclick=()=>{recall=!recall;shown=new Set();$('recallBtn').className=recall?'on':'';$('recallBtn').textContent=recall?'結束遮答':'遮住結果自己推';drawMap()};
+$('unote').oninput=e=>{const nk=state.unit+'::'+sel;if(e.target.value.trim())state.notes[nk]=e.target.value;else delete state.notes[nk];save()};
+$('filter').onchange=renderAll;
+$('resetQ').onclick=()=>{if($('resetQ').dataset.sure){state.ans={};save();renderAll();$('resetQ').textContent='清除作答';delete $('resetQ').dataset.sure}else{$('resetQ').dataset.sure=1;$('resetQ').textContent='再按一次確認清除'}};
+const applyDark=()=>document.documentElement.classList.toggle('dark',state.dark);
+$('darkBtn').onclick=()=>{state.dark=!state.dark;save();applyDark()};
+$('search').oninput=e=>{const q=e.target.value.trim().toLowerCase(),h=$('hits');h.innerHTML='';if(!q){h.style.display='none';return}
+  const hits=[];UNITS.forEach((u,i)=>u.nodes.forEach(n=>{if([n.t,n.s,n.w,...n.d].join(' ').toLowerCase().includes(q))hits.push([`因果圖 U${i+1}｜${n.t}`,()=>{tab('map');openUnit(i,n.k)}])}));
+  document.querySelectorAll('.tab:not(#tab-map) tbody tr, #tab-full li').forEach(tr=>{if(tr.textContent.toLowerCase().includes(q)){const sec=tr.closest('.tab').id.slice(4);if(tr.closest('table')&&tr.tagName==='LI')return;hits.push([`${tr.tagName==='LI'?'筆記':'表格'}｜${tr.textContent.replace(/\s+/g,' ').trim().slice(0,60)}`,()=>{tab(sec);const det=tr.closest('details');if(det)det.open=true;tr.scrollIntoView({block:'center'});tr.classList.add('flash');setTimeout(()=>tr.classList.remove('flash'),2000)}])}});
+  if(!hits.length)h.innerHTML='<button type="button">找不到</button>';
+  hits.slice(0,40).forEach(([t,go])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=ev=>{ev.stopPropagation();h.style.display='none';go()};h.appendChild(b)});h.style.display='block';};
+let rz,lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;clearTimeout(rz);rz=setTimeout(()=>{if($('tab-map').classList.contains('active'))drawMap()},150)});
+applyDark();openUnit(0);
+
+function updateSC(customMsg) {
+      const bp = Math.max(10, parseFloat(document.getElementById('scBp').value) || 2100);
+      const bpt = parseFloat(document.getElementById('scBpt').value) || 10.5;
+      const lkEl = document.getElementById('scLk');
+      const lk = Math.round(parseFloat(lkEl.value) || 0);
+      lkEl.value = lk;
+      const lk0 = bp / bpt;
+      const dlk = lk - lk0;
+      const sig = dlk / lk0;
+      document.getElementById('outLk0').textContent = lk0.toFixed(2);
+      document.getElementById('outLk').textContent = lk;
+      document.getElementById('outDlk').textContent = (dlk >= 0 ? '+' : '') + dlk.toFixed(2);
+      document.getElementById('outSig').textContent = (sig >= 0 ? '+' : '') + sig.toFixed(3);
+      const status = sig < -0.005 ? `負超螺旋（欠轉 ${(Math.abs(sig)*100).toFixed(1)}%）`
+        : sig > 0.005 ? `正超螺旋（過轉 ${(sig*100).toFixed(1)}%）`
+        : '接近放鬆狀態（Relaxed B-form）';
+      document.getElementById('scMsg').textContent = customMsg ? `${customMsg} ｜ 目前：${status}` : `目前：${status}`;
+      const pos = Math.min(92, Math.max(5, 10 + Math.abs(sig) * 900));
+      document.getElementById('gelBand').style.left = `${pos}%`;
+    }
+
+    // Tool 2: PCR Primer
+    function revComp(seq) {
+      const m = { A: 'T', T: 'A', G: 'C', C: 'G' };
+      return seq.split('').reverse().map(c => m[c] || '').join('');
+    }
+    function updatePCR() {
+      const lRaw = document.getElementById('pcrLeft').value.toUpperCase().trim();
+      const rRaw = document.getElementById('pcrRight').value.toUpperCase().trim();
+      const bad = /[^ATGC]/.test(lRaw) || /[^ATGC]/.test(rRaw);
+      const errEl = document.getElementById('pcrErr');
+      if (bad) {
+        errEl.style.display = 'block';
+        errEl.textContent = '偵測到非 ATCG 字元，已自動忽略非法字元。';
+      } else {
+        errEl.style.display = 'none';
+      }
+      const l = lRaw.replace(/[^ATGC]/g, '');
+      const r = rRaw.replace(/[^ATGC]/g, '');
+      document.getElementById('outPrimerL').textContent = l ? `5'-${l}-3'` : '—';
+      document.getElementById('outPrimerR').textContent = r ? `5'-${revComp(r)}-3'` : '—';
+    }
+
+    // Tool 3: Sanger Gel
+    let showSangerAns = false;
+    function renderSanger() {
+      const tpl = (document.getElementById('sangerTpl').value || '').toUpperCase().replace(/[^ATGC]/g, '');
+      const m = { A: 'T', T: 'A', G: 'C', C: 'G' };
+      const comp = tpl.split('').map(c => m[c] || 'N');
+      const lanes = { A: 42, C: 94, G: 146, T: 198 };
+      const colors = { A: '#2DD4BF', C: '#818CF8', G: '#FBBF24', T: '#FB7185' };
+      let s = `<g font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">`;
+      Object.entries(lanes).forEach(([b, x]) => {
+        s += `<text x="${x}" y="16" fill="${colors[b]}">${b}</text><line x1="${x}" y1="22" x2="${x}" y2="156" stroke="#334155" stroke-width="1"/>`;
+      });
+      const step = Math.min(11, 128 / Math.max(1, comp.length));
+      comp.forEach((b, i) => {
+        const y = 148 - i * step;
+        const x = lanes[b];
+        if (x) s += `<rect x="${x - 14}" y="${y - 3}" width="28" height="5.5" rx="2" fill="${colors[b]}"/>`;
+        s += `<text x="14" y="${y + 3}" fill="#94A3B8" font-size="8">${i + 1}</text>`;
+      });
+      s += `</g>`;
+      document.getElementById('sangerSvg').innerHTML = s;
+      document.getElementById('sangerOut').textContent = showSangerAns ? `5'-${comp.join('')}-3'` : '（已隱藏，請由下往上判讀）';
+    }
+
+    // Tool 4: qPCR
+    function updateQPCR() {
+      const a = parseFloat(document.getElementById('ctA').value) || 0;
+      const b = parseFloat(document.getElementById('ctB').value) || 0;
+      const eff = (parseFloat(document.getElementById('ctEff').value) || 100) / 100;
+      const dct = b - a;
+      const fold = Math.pow(1 + eff, dct);
+      document.getElementById('outDct').textContent = dct.toFixed(1);
+      document.getElementById('outFold').textContent = Math.abs(dct) < 1e-9 ? '1.0×（相同）' : fold > 1 ? `${fold.toFixed(1)}×（A 多）` : `${(1 / fold).toFixed(1)}×（B 多）`;
+    }
+
+    ['scBp', 'scBpt'].forEach(id => document.getElementById(id).addEventListener('input', () => updateSC()));
+    // 整數 Lk：打字中不干擾，change / blur 才取整回填
+    const scLkEl = document.getElementById('scLk');
+    let lastLk = scLkEl.value;
+    const commitLk = () => {
+      if (scLkEl.value.trim() === '') scLkEl.value = document.getElementById('outLk').textContent || lastLk;
+      if (scLkEl.value !== lastLk) { updateSC(); lastLk = scLkEl.value; }
+      else scLkEl.value = Math.round(parseFloat(scLkEl.value) || 0);
+    };
+    scLkEl.addEventListener('change', commitLk);
+    scLkEl.addEventListener('blur', commitLk);
+    document.getElementById('btnGyrase').addEventListener('click', () => {
+      const el = document.getElementById('scLk'); el.value = Math.round(parseFloat(el.value) || 0) - 2; updateSC('細菌 Gyrase：ΔLk = −2');
+    });
+    document.getElementById('btnNuc').addEventListener('click', () => {
+      const el = document.getElementById('scLk'); el.value = Math.round(parseFloat(el.value) || 0) - 1; updateSC('核小體組裝：淨 ΔLk = −1');
+    });
+    document.getElementById('btnTopoIA').addEventListener('click', () => {
+      const bp = parseFloat(document.getElementById('scBp').value) || 2100;
+      const bpt = parseFloat(document.getElementById('scBpt').value) || 10.5;
+      const target = Math.round(bp / bpt);
+      const el = document.getElementById('scLk');
+      const cur = Math.round(parseFloat(el.value) || 0);
+      if (cur < target) { el.value = cur + 1; updateSC('Topo IA：放鬆負超螺旋 ΔLk = +1'); }
+      else { updateSC('Topo IA 只能放鬆負超螺旋（增加 Lk），無法作用於正超螺旋。'); }
+    });
+    document.getElementById('btnTopoIB').addEventListener('click', () => {
+      const bp = parseFloat(document.getElementById('scBp').value) || 2100;
+      const bpt = parseFloat(document.getElementById('scBpt').value) || 10.5;
+      const target = Math.round(bp / bpt);
+      const el = document.getElementById('scLk');
+      const cur = Math.round(parseFloat(el.value) || 0);
+      if (cur < target) { el.value = cur + 1; updateSC('Topo IB：放鬆負超螺旋 ΔLk = +1'); }
+      else if (cur > target) { el.value = cur - 1; updateSC('Topo IB：放鬆正超螺旋 ΔLk = −1'); }
+      else { updateSC('已接近放鬆狀態，無需再調整。'); }
+    });
+    document.getElementById('btnTopoII').addEventListener('click', () => {
+      const bp = parseFloat(document.getElementById('scBp').value) || 2100;
+      const bpt = parseFloat(document.getElementById('scBpt').value) || 10.5;
+      const target = Math.round(bp / bpt);
+      const el = document.getElementById('scLk');
+      const cur = Math.round(parseFloat(el.value) || 0);
+      let next = cur;
+      if (cur < target) next = Math.min(target, cur + 2);
+      else if (cur > target) next = Math.max(target, cur - 2);
+      const diff = Math.abs(next - cur);
+      el.value = next;
+      if (diff === 1) {
+        updateSC('為保持共價閉環整數 Lk 已靠向 round(Lk₀)；實際 Type II 雙股切口每次 ΔLk = ±2，奇偶差 1 時需配合 Topo I 微調。');
+      } else {
+        updateSC(diff === 2 ? '真核 Topo II：往 round(Lk₀) 放鬆 (±2)' : '已達 round(Lk₀) 整數放鬆點');
+      }
+    });
+
+    // Tool 2, 3, 4 bindings
+    ['pcrLeft', 'pcrRight'].forEach(id => document.getElementById(id).addEventListener('input', updatePCR));
+    document.getElementById('sangerTpl').addEventListener('input', renderSanger);
+    document.getElementById('toggleSangerAns').addEventListener('click', e => {
+      showSangerAns = !showSangerAns;
+      e.target.textContent = showSangerAns ? '隱藏正解' : '顯示正解';
+      renderSanger();
+    });
+    ['ctA', 'ctB', 'ctEff'].forEach(id => document.getElementById(id).addEventListener('input', updateQPCR));
+
+    
+updateSC();updatePCR();renderSanger();updateQPCR();
+
+
+/* ===== 備份與還原（下載／複製／選檔匯入／貼上匯入） ===== */
+(function(){
+  var FILE_NAME = "biochem_ch8_24_9_backup.json";
+  var msg = document.getElementById("bk-msg");
+  var ta = document.getElementById("bk-ta");
+  function say(t, ok){ msg.textContent = t; msg.style.color = ok === false ? "#dc2626" : "#047857"; }
+  function jsonText(){ return JSON.stringify(state, null, 2); }
+  document.getElementById("bk-download").addEventListener("click", function(){
+    try{
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([jsonText()], {type:"application/json"}));
+      a.download = FILE_NAME; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      say("已下載備份檔。若 iPad 沒反應，改用「複製 JSON」。");
+    }catch(e){ say("下載失敗，請改用「複製 JSON」。", false); }
+  });
+  document.getElementById("bk-copy").addEventListener("click", function(){
+    var t = jsonText();
+    ta.value = t; ta.style.display = "block"; ta.readOnly = true;
+    document.getElementById("bk-paste-row").style.display = "none";
+    function fallback(){ ta.focus(); ta.select(); say("自動複製被瀏覽器擋下，請長按全選複製下方文字框。", false); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function(){ say("已複製備份 JSON，可貼到備忘錄保存。"); }, fallback);
+    } else fallback();
+  });
+  function doImport(text){
+    var d;
+    try{ d = JSON.parse(text); }catch(e){ say("JSON 格式錯誤，匯入取消，目前進度未更動。", false); return; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) { say("這不是有效的備份 JSON，匯入取消。", false); return; }
+    if (!window.confirm("匯入會覆蓋目前的進度與筆記，確定要匯入嗎？")) { say("已取消匯入。"); return; }
+    state = clean(d); save(); applyDark(); openUnit(state.unit); renderAll();
+    say("匯入完成，進度與筆記已還原。");
+  }
+  document.getElementById("bk-import-file-btn").addEventListener("click", function(){
+    document.getElementById("bk-import-file").click();
+  });
+  document.getElementById("bk-import-file").addEventListener("change", function(ev){
+    var f = ev.target.files && ev.target.files[0]; ev.target.value = "";
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){ doImport(String(r.result || "")); };
+    r.onerror = function(){ say("讀檔失敗，請改用貼上匯入。", false); };
+    r.readAsText(f);
+  });
+  document.getElementById("bk-import-paste-btn").addEventListener("click", function(){
+    ta.value = ""; ta.readOnly = false; ta.style.display = "block";
+    document.getElementById("bk-paste-row").style.display = "flex";
+    ta.focus(); say("把備份 JSON 貼進文字框，再按確認匯入。");
+  });
+  document.getElementById("bk-import-confirm").addEventListener("click", function(){ doImport(ta.value); });
+})();
+
+</script><div id="baseModal" role="dialog" aria-modal="true"><div class="box"><button type="button" id="baseClose" style="float:right">✕</button><h3>五鹼基辨認表</h3>
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#fff;color:#111;border-radius:10px;padding:10px;margin:8px 0"><div style="text-align:center"><img alt="Adenine 結構式" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAMAAAE5pE7RAAABrVBMVEX19fUAAP8AAABmi4uiovjv7/VJSfzv8PC9zMx+nZ2wwsKWlvhiYmKTk5PExMQxMTHZ2faMjIxpaWkjIyPS0tKvr69GRkaMjPlpafsjI/7S0vavr/hGRvyjo6NSUlIJCf4bG/1YWPsBAf5UVPvCwvc3N/wHB/53d/rr6/UeHv0ZGf2YmPiOjvkmJv0wMP17e/p6evqenp5XV1fk5OQRERE0NDTBwcF6enp7e3tiYvuTk/nExPcxMf1SUvyjo/iGhoZvb28WFhbf39+Dg4NycnKcnJxZWVkQEBDl5eUsLCzJycmzs7NCQkIhISHU1NS0tLRBQUG4uLg9PT2pqalMTExNTU2oqKhcXFyZmZmamppbW1sPDw/m5ubn5+cODg5sbGyJiYmKiopra2sfHx/W1tbX19ceHh7IyMgtLS0uLi7Hx8eamvlbW/tcXPuZmfk9Pfy4uPi4uPc9Pf3X1/YeHv4fH/7W1va/v7+IiIg2NjZtbW3a2tobGxuqqqpeXl5LS0u8vLwSEhKXl5dxcXE5OTnj4+PQ0NAlJSWEhITS29uuwMCKpqaJpaWtwMDR2tpHjaQvAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAHDUlEQVR4nO3dZWPbOhQG4KOkTjGllWnroFu7rsztmHnrmJmZmfnSb76Jk7SOYzuWbMtq8j4fAo4snZ0qdiTPNhEsYaVl/hWLeQvFTtTXYo7imRe9DoVY+nnKVZURdy2nitW7K/bdp0ZpMl+B9uXpF33O5QL60wOANXdbbpfbd6J+D6EoYFx/ZPYFUh/tP0RHidrc1dnoNSiD1x7X1/cMqeidVW7Unxwy4eJjAIAiUxotM73wiFX6MizRxQb8qilovv2Tif4RX7Um+63XPV7NwuBwULSu7NUWx2gdgiFZ1eVdMHV1+VjXtJdq5hb+jkPe+kSs0svaAAAAAFAAyivML8RFo+YX4vyMKyGqUYkf9ei0Hh/r8jGuJcPH0baydSljLOtdt/gAMm442KyrFa0rs96OzIKnYpMdxnV26bMnNwUjStSVdbjYzxkFj5htZpb5WBe/iI85klPXb9/qav/AXVV2l1p808JfExmP86X6/TWhWjIyHWnh+/jIS09pydmneeh1GsO+FgAAAAAAAAAAAHSl5VRRlmdJCBQNS3XaijWVCk7ZarF1Ps5KA/CIqnmcWtGwVPVfKK3Gh0Np1lHqpIcJ2/O6GZN/6l+N4cXoiGURRn2SwmLdyQSYG4tvJuo6vPj+TOSxnHAyWG2vTQL2biPaTafmr5uWNwceE5FVqowsD+hL+d8ejt3YOoK6gEIxEgiLqCGQUIyEwqKmIELJbtmhr9h+9DGIULJb5g3rPf0MKhhjy3xhvSL6Elw0Ti07fdhKNBtYLEY2/58rtTk9O3/DtFziXrHedF2BGdPO53TkiR5Rt/xddavxzUbLIvZ7qmBpbLXT8DXPniowWmztBgxfAQAAAAAAAAAAAAAAAAAAAAAAAJa83JN3lDidR9WwouYL3OYuCYGq2VIzLLUxm7N+QhfG2VguhPVfvPOQd5IYFxU7lsoUTRbC4rE0wwrrOhF5TolEWFkQFg+FLq5ulC+sP1KiyJEvrL+lRJEjX1ghbW6V7FtV1dRofy63xiiMq9xUV+lPtjcRCOfiO5HMY0O9dQEt1tMvO6zE3y8lmTPrc8zlXxNocMjwJhnhblOBZy8eJsKiATlhpXvxkGlx4i95yHBb0wsn7kuJZoFdL962l+hw6g6ft+5cNX7SalHa/7Bse/H+XUTxHcfOXTZ/IHajCD5OvXizzfL2oIJZJK8XBy/wS1QIstnchi34K42I4b/3jhwyLhkjoDF/kVCo+HMxQl/DDsHCW6LPYceQ6x3Rr7BjsNBJ38IOwcIboh9hx5Crg+hT2DHkakvedj1Ulr+3mmlGTuvmK/6kpX6dnrx4JWupzLG+xY7X8Fv+7u1LEmPJYg7MNPI5f/xB8kn+YL/R+MtuejZ3nPjy+b1QBvstxpGD9ZWbwhjs6yNAVqt3auuowrsAMFvp9F0LbZjEVpWoeHSF+Xq/S98wWq9iWAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUJhKo+WJx4qo0x1o3JQpCkgWBySLA5LFAckSpd/wVWPLa4kqM9fOxU1gnWiMrVy9mCxworHYKlaCZLmSSBatZRuQLDeSyaL1DMmCIOBK4ByQLA5IFgcki4O3ZBXZ+AjJ4uDtdmyl0RQkywX0LA5IFtjxnKximgbzmqy//vUljKXBa7KKqWNhm+VadU0VjTSNiqxqmsAvdPFIPP2qfpz/RtTFNIFfVVOd9X5q2QRfBcUygZ/88hmlE1c3xnOH7KKYwB9c+PIZpb+Sw5HtLqp48oAV5AR+9mZ4kA3ZF033tz1VBzvtC9179Hzopa8RKoRzM7xl687kU/WRI9WmT25cmb949qTVOoUze8i/Gd534MC+5HPnwao9+oKjl67dnrzrsEZ7h6cQ1SG2Gd65dYv+vD1y/PR5F+VbmvkjU5DHzbDrn/etbWINFBL3Y6HhkQDDkImR6GaYY+A4OibUgnKkJItonHMMoCZJyaLJKaFG1CIrWTQxLtSKUqQli2hMaLpHJRKTRSPDQg2pI0KiE6L8a336INSQOuQk680roh9fhJpRiYxkdXYlHn5/E2pFKRKS9f5d4uHXT6FG1BJ4sl6/TTx8/i7UhGqCTpZe6uNXoRaUI35o0M2azS3e2lBMoMnSJ2emZ4SbUE2kjnOFxcm/E2cuOJbUZ0ln54TCUlVDU5Pbw6i508pXb96ZuhVUZIqqc9HB7A9YXL88f+7UMcOCgj9879jBZuemk0/Oh8IePn0x+Ex/VRSH7+silkcXmL6J3uTqIOvj+6x4Dt+3dXRYHV/YxDZxVFIUh+/TmvXOwboXNjtcmaKCPHzvSGMr2JpC3+z4JdE5ant6+5EsN5LfpHV9xfNN8kTf7NAAkgUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwOd/nah4M61C1cEAAAAASUVORK5CYII=" style="width:150px;height:150px;object-fit:contain"><div><b>Adenine</b><br><small>嘌呤 Purine</small></div></div><div style="text-align:center"><img alt="Guanine 結構式" src="data:image/png;base64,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" style="width:150px;height:150px;object-fit:contain"><div><b>Guanine</b><br><small>嘌呤 Purine</small></div></div><div style="text-align:center"><img alt="Cytosine 結構式" src="data:image/png;base64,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" style="width:150px;height:150px;object-fit:contain"><div><b>Cytosine</b><br><small>嘧啶 Pyrimidine</small></div></div><div style="text-align:center"><img alt="Thymine (DNA) 結構式" src="data:image/png;base64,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" style="width:150px;height:150px;object-fit:contain"><div><b>Thymine (DNA)</b><br><small>嘧啶 Pyrimidine</small></div></div><div style="text-align:center"><img alt="Uracil (RNA) 結構式" src="data:image/png;base64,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" style="width:150px;height:150px;object-fit:contain"><div><b>Uracil (RNA)</b><br><small>嘧啶 Pyrimidine</small></div></div></div><p><small>結構式來源：PubChem（NIH）。身分位置看下方辨認表黃色標記。</small></p><p><span class="bl">嘌呤（雙環）N9 接糖，看 C6 與 C2</span>；<span class="bl">嘧啶（單環）N1 接糖，看 C4 與 C5</span>。黃色＝身分位置。</p>
+<table><tr><th>鹼基</th><th>類別</th><th>身分位置</th><th>pH 7 主要型</th><th>配對</th></tr>
+<tr><td><b>A Adenine</b></td><td>嘌呤</td><td><span class="hl">C6–NH₂</span>、C2–H</td><td>amino</td><td>A=T（U）</td></tr>
+<tr><td><b>G Guanine</b></td><td>嘌呤</td><td><span class="hl">C6=O</span>、C2–NH₂</td><td>lactam（keto）</td><td>G≡C</td></tr>
+<tr><td><b>C Cytosine</b></td><td>嘧啶</td><td><span class="hl">C4–NH₂</span>、C5–H</td><td>amino</td><td>G≡C</td></tr>
+<tr><td><b>T Thymine（DNA）</b></td><td>嘧啶</td><td><span class="hl">C4=O、C5–CH₃</span></td><td>lactam（keto）</td><td>A=T</td></tr>
+<tr><td><b>U Uracil（RNA）</b></td><td>嘧啶</td><td><span class="hl">C4=O</span>、C5–H</td><td>lactam（keto）</td><td>A=U</td></tr></table>
+<p>速記：<span class="bl">A、C 有環外胺基 → amino</span>；<span class="bl">G、T、U 有酮基 → lactam</span>。T 與 U 只差 <span class="hl">C5 甲基</span>。</p>
+<p class="rd">易錯：N9／N1 是接糖位置，不是身分位置；身分看 C6/C2（嘌呤）與 C4/C5（嘧啶）。</p>
+</div></div>
+</body></html>
